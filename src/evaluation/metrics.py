@@ -87,16 +87,63 @@ def _levenshtein(seq1: Sequence[Any], seq2: Sequence[Any]) -> int:
     return prev[n]
 
 
+def normalize_arabic_orthography(text: str) -> str:
+    """Normalize common Arabic orthographic variants (alef, taa-marbuta, yaa, diacritics, tatweel)."""
+    import re
+
+    s = str(text or "").strip()
+    # Strip Arabic diacritics/harakat and tatweel
+    s = re.sub(r"[\u064B-\u065F\u0670\u0640]", "", s)
+    # Normalize Alef variants -> ا, Taa-Marbuta ة -> ه, Alif-Maqsura ى -> ي
+    s = s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ٱ", "ا")
+    s = s.replace("ة", "ه").replace("ى", "ي")
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+def _lcs_length(seq1: Sequence[Any], seq2: Sequence[Any]) -> int:
+    m, n = len(seq1), len(seq2)
+    if m == 0 or n == 0:
+        return 0
+    prev = [0] * (n + 1)
+    curr = [0] * (n + 1)
+    for i in range(1, m + 1):
+        a = seq1[i - 1]
+        for j in range(1, n + 1):
+            if a == seq2[j - 1]:
+                curr[j] = prev[j - 1] + 1
+            else:
+                curr[j] = prev[j] if prev[j] >= curr[j - 1] else curr[j - 1]
+        prev, curr = curr, [0] * (n + 1)
+    return prev[n]
+
+
 def compute_normalization_metrics(preds: Sequence[str], refs: Sequence[str]) -> Dict[str, Any]:
-    """Compute Character Error Rate (CER), Word Error Rate (WER), Exact Match, and Char-F1."""
+    """Compute CER, WER, Exact Match, Orthographic-Normalized Arabic Exact Match, Word Accuracy, and Char-F1."""
     if not refs:
-        return {"cer": 1.0, "wer": 1.0, "exact_match": 0.0, "char_f1": 0.0, "count": 0}
+        return {
+            "cer": 1.0,
+            "wer": 1.0,
+            "exact_match": 0.0,
+            "ortho_exact_match": 0.0,
+            "ortho_cer": 1.0,
+            "word_accuracy": 0.0,
+            "ortho_word_accuracy": 0.0,
+            "char_f1": 0.0,
+            "count": 0,
+        }
 
     total_char_edits = 0
     total_ref_chars = 0
+    total_ortho_char_edits = 0
+    total_ortho_ref_chars = 0
     total_word_edits = 0
     total_ref_words = 0
+    total_word_matches = 0
+    total_ortho_word_matches = 0
+    total_ortho_ref_words = 0
     exact = 0
+    ortho_exact = 0
     char_f1s = []
 
     for pred, ref in zip(preds, refs):
@@ -111,6 +158,20 @@ def compute_normalization_metrics(preds: Sequence[str], refs: Sequence[str]) -> 
         rw = r.split()
         total_word_edits += _levenshtein(pw, rw)
         total_ref_words += max(1, len(rw))
+        total_word_matches += _lcs_length(pw, rw)
+
+        # Orthographic-normalized Arabic metrics (alef/taa-marbuta/yaa/diacritics normalized)
+        po = normalize_arabic_orthography(p)
+        ro = normalize_arabic_orthography(r)
+        if po == ro:
+            ortho_exact += 1
+        total_ortho_char_edits += _levenshtein(list(po), list(ro))
+        total_ortho_ref_chars += max(1, len(ro))
+
+        pow_toks = po.split()
+        row_toks = ro.split()
+        total_ortho_word_matches += _lcs_length(pow_toks, row_toks)
+        total_ortho_ref_words += max(1, len(row_toks))
 
         # Character-bag F1
         pc = Counter(p)
@@ -125,6 +186,10 @@ def compute_normalization_metrics(preds: Sequence[str], refs: Sequence[str]) -> 
         "cer": round(total_char_edits / max(1, total_ref_chars), 4),
         "wer": round(total_word_edits / max(1, total_ref_words), 4),
         "exact_match": round(exact / n, 4),
+        "ortho_exact_match": round(ortho_exact / n, 4),
+        "ortho_cer": round(total_ortho_char_edits / max(1, total_ortho_ref_chars), 4),
+        "word_accuracy": round(total_word_matches / max(1, total_ref_words), 4),
+        "ortho_word_accuracy": round(total_ortho_word_matches / max(1, total_ortho_ref_words), 4),
         "char_f1": round(float(np.mean(char_f1s)), 4),
         "count": n,
     }

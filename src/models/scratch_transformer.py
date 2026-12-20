@@ -403,6 +403,85 @@ class ScratchSeq2SeqNormalizer(nn.Module):
                 break
         return generated
 
+    @torch.no_grad()
+    def beam_search_decode(
+        self,
+        src_ids: torch.Tensor,
+        bos_id: int,
+        eos_id: int,
+        max_len: int = 96,
+        beam_size: int = 4,
+        length_penalty: float = 0.6,
+    ) -> torch.Tensor:
+        """Autoregressive length-penalized beam search decoding using manual decoder primitives."""
+        if beam_size <= 1:
+            return self.greedy_decode(src_ids, bos_id=bos_id, eos_id=eos_id, max_len=max_len)
+
+        self.eval()
+        device = src_ids.device
+        bsz = src_ids.size(0)
+        src_mask = make_padding_mask(src_ids, self.src_pad_idx)
+        memory, _ = self.encoder(src_ids, src_mask=src_mask)
+
+        def _norm_score(log_prob: float, seq_len: int) -> float:
+            lp = ((5.0 + float(seq_len)) / 6.0) ** length_penalty
+            return log_prob / max(1e-6, lp)
+
+        best_sequences: List[List[int]] = []
+        for b in range(bsz):
+            mem_b = memory[b : b + 1]       # (1, L_src, d_model)
+            mask_b = src_mask[b : b + 1]    # (1, 1, 1, L_src)
+
+            # Each beam entry: (token_ids_list, cumulative_log_prob)
+            active: List[Tuple[List[int], float]] = [([bos_id], 0.0)]
+            completed: List[Tuple[List[int], float]] = []
+
+            for _ in range(max_len - 1):
+                if not active:
+                    break
+                cur_k = len(active)
+                tgt_batch = torch.tensor([seq for seq, _ in active], dtype=torch.long, device=device)
+                mem_exp = mem_b.expand(cur_k, -1, -1)
+                mask_exp = mask_b.expand(cur_k, -1, -1, -1)
+
+                tgt_mask = make_target_mask(tgt_batch, self.tgt_pad_idx)
+                dec_out, _ = self.decoder(tgt_batch, mem_exp, tgt_mask=tgt_mask, src_mask=mask_exp)
+                next_logits = self.lm_head(dec_out[:, -1, :]).float()
+                log_probs = F.log_softmax(next_logits, dim=-1)
+
+                vocab_k = min(beam_size, log_probs.size(-1))
+                topk_lp, topk_ids = torch.topk(log_probs, k=vocab_k, dim=-1)
+
+                candidates: List[Tuple[List[int], float]] = []
+                for beam_idx, (seq, cum_lp) in enumerate(active):
+                    for j in range(vocab_k):
+                        tok_id = int(topk_ids[beam_idx, j].item())
+                        new_lp = cum_lp + float(topk_lp[beam_idx, j].item())
+                        new_seq = seq + [tok_id]
+                        if tok_id == eos_id:
+                            completed.append((new_seq, new_lp))
+                        else:
+                            candidates.append((new_seq, new_lp))
+
+                candidates.sort(key=lambda item: _norm_score(item[1], len(item[0])), reverse=True)
+                active = candidates[:beam_size]
+                if len(completed) >= beam_size and (
+                    not active
+                    or max(_norm_score(lp, len(s)) for s, lp in completed)
+                    >= _norm_score(active[0][1], len(active[0][0]))
+                ):
+                    break
+
+            pool = completed if completed else active
+            best_seq = max(pool, key=lambda item: _norm_score(item[1], len(item[0])))[0]
+            best_sequences.append(best_seq)
+
+        out_len = max(len(s) for s in best_sequences)
+        out = torch.full((bsz, out_len), eos_id, dtype=torch.long, device=device)
+        for b, seq in enumerate(best_sequences):
+            out[b, : len(seq)] = torch.tensor(seq, dtype=torch.long, device=device)
+        return out
+
 
 class ScratchEncoderLID(nn.Module):
     """Model 1B: Token-classification head on the From-Scratch Encoder for word-level LID.

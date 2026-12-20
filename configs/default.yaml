@@ -43,25 +43,30 @@ models:
 # Full GPU training profile (Google Colab T4/L4/A100 or Kaggle P100/T4x2)
 full:
   max_lid_samples: null
-  max_norm_samples: 25000
+  max_norm_samples: null
   max_sent_samples: null
   max_zero_shot_samples: null
   run_xlmr_large: true
   scratch_norm:
-    d_model: 256
-    num_heads: 4
-    num_encoder_layers: 3
-    num_decoder_layers: 3
-    d_ff: 512
+    d_model: 384
+    num_heads: 6
+    num_encoder_layers: 4
+    num_decoder_layers: 4
+    d_ff: 1536
     dropout: 0.15
     max_src_len: 96
     max_tgt_len: 96
     batch_size: 64
-    epochs: 15
+    epochs: 35
     lr: 5.0e-4
     weight_decay: 0.01
-    patience: 4
-    label_smoothing: 0.05
+    warmup_ratio: 0.08
+    patience: 6
+    label_smoothing: 0.1
+    beam_size: 4
+    length_penalty: 0.6
+    val_cer_eval_samples: 120
+    precision: "fp16"
   scratch_lid:
     d_model: 256
     num_heads: 4
@@ -119,20 +124,24 @@ a100:
   max_zero_shot_samples: null
   run_xlmr_large: true
   scratch_norm:
-    d_model: 256
-    num_heads: 4
+    d_model: 384
+    num_heads: 6
     num_encoder_layers: 4
     num_decoder_layers: 4
-    d_ff: 1024
+    d_ff: 1536
     dropout: 0.15
     max_src_len: 96
     max_tgt_len: 96
     batch_size: 128
-    epochs: 20
+    epochs: 35
     lr: 6.0e-4
     weight_decay: 0.01
-    patience: 5
-    label_smoothing: 0.05
+    warmup_ratio: 0.08
+    patience: 6
+    label_smoothing: 0.1
+    beam_size: 4
+    length_penalty: 0.6
+    val_cer_eval_samples: 120
     precision: "bf16"
   scratch_lid:
     d_model: 256

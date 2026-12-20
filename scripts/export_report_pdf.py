@@ -1,13 +1,16 @@
-"""Export `docs/report.md` to a publication-ready PDF (`docs/report.pdf`).
+"""Export `docs/report.md` to an ACL / EMNLP-style academic PDF (`docs/report.pdf`).
 
 Features:
+  - Classic academic paper typography: Liberation Serif / Georgia body font with
+    Noto Sans Arabic for connected Arabic script, centered title/author/affiliation
+    block, indented Abstract, and Booktabs-style tables (crisp top/mid/bottom rules,
+    zero vertical gridlines, bold column winners).
   - Renders every ```mermaid fenced diagram to a crisp 3x-DPI PNG image using
     headless Chromium + Mermaid.js (zero raw Mermaid code blocks in the PDF).
-  - Embeds all referenced PNG figures cleanly (base64 data URIs) with captions
-    and automatic 2-column grids for consecutive loss curves / confusion matrices.
-  - Formats inline LaTeX Greek symbols (`$\\kappa$`, `$\\alpha$`, etc.) cleanly.
-  - Supports mixed English + Arabic RTL script via Noto Sans / Noto Sans Arabic.
-  - Adds running academic header and page-numbered footer.
+  - Embeds all referenced PNG figures cleanly with captions and 2-column grids
+    for confusion matrices.
+  - Formats inline LaTeX math (`$\\kappa$`, `$\\alpha$`, etc.) cleanly.
+  - Adds subtle running academic header and page-numbered footer.
 
 Usage:
   python3 scripts/export_report_pdf.py
@@ -18,9 +21,10 @@ from __future__ import annotations
 import argparse
 import base64
 import html
+import os
 import re
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
 import markdown
 from playwright.sync_api import sync_playwright
@@ -31,8 +35,6 @@ MERMAID_CDN_URL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"
 
 
 def _find_local_mermaid_js(explicit_path: Optional[Path] = None) -> Optional[Path]:
-    import os
-
     candidates: List[Path] = []
     if explicit_path:
         candidates.append(explicit_path)
@@ -78,7 +80,7 @@ def render_mermaid_blocks_to_pngs(
     margin: 0;
     padding: 24px;
     background: #ffffff;
-    font-family: "Noto Sans", "Noto Sans Arabic", "DejaVu Sans", sans-serif;
+    font-family: "Liberation Sans", "Noto Sans", "Noto Sans Arabic", sans-serif;
   }
   #diagram-box {
     display: inline-block;
@@ -104,13 +106,13 @@ def render_mermaid_blocks_to_pngs(
                     securityLevel: "loose",
                     flowchart: { useMaxWidth: false, htmlLabels: true, curve: "basis" },
                     themeVariables: {
-                        fontFamily: "Noto Sans, Noto Sans Arabic, DejaVu Sans, sans-serif",
-                        primaryColor: "#eef4ff",
-                        primaryBorderColor: "#2563eb",
+                        fontFamily: "Liberation Sans, Noto Sans, Noto Sans Arabic, sans-serif",
+                        primaryColor: "#f8fafc",
+                        primaryBorderColor: "#334155",
                         primaryTextColor: "#0f172a",
                         lineColor: "#475569",
-                        secondaryColor: "#f8fafc",
-                        tertiaryColor: "#f1f5f9"
+                        secondaryColor: "#f1f5f9",
+                        tertiaryColor: "#ffffff"
                     }
                 });
             }"""
@@ -136,7 +138,7 @@ def render_mermaid_blocks_to_pngs(
 
 
 def _replace_inline_latex(text: str) -> str:
-    """Convert lightweight inline LaTeX math expressions to clean styled HTML symbols."""
+    """Convert lightweight inline LaTeX math expressions to crisp styled HTML symbols."""
     replacements = {
         r"\kappa": "&kappa;",
         r"\alpha": "&alpha;",
@@ -147,12 +149,20 @@ def _replace_inline_latex(text: str) -> str:
         r"\rightarrow": "&rarr;",
         r"\times": "&times;",
         r"\in": "&isin;",
+        r"\odot": "&odot;",
+        r"\nabla": "&nabla;",
+        r"\|": "&#8214;",
+        r"\text{LayerNorm}": "LayerNorm",
     }
 
     def _sub(match: re.Match[str]) -> str:
         inner = match.group(1)
         for k, v in replacements.items():
             inner = inner.replace(k, v)
+        inner = re.sub(r"_\{([^}]+)\}", r"<sub>\1</sub>", inner)
+        inner = re.sub(r"_([A-Za-z0-9])", r"<sub>\1</sub>", inner)
+        inner = re.sub(r"\\\{", "{", inner)
+        inner = re.sub(r"\\\}", "}", inner)
         return f'<span class="math-inline">{inner}</span>'
 
     return re.sub(r"\$([^$\n]+?)\$", _sub, text)
@@ -165,8 +175,8 @@ def _embed_figures_and_mermaid(md_text: str, report_dir: Path, mermaid_js_path: 
     mermaid_pngs = render_mermaid_blocks_to_pngs(mermaid_codes, mermaid_js_path=mermaid_js_path)
 
     diagram_captions = [
-        "Figure: Model 1 — From-Scratch PyTorch Transformer Architecture (Manual Pre-LN Encoder–Decoder + Optional Char-CNN/BiLSTM LID Head)",
-        "Figure: Model 3 — Shared-Encoder Joint Multitask Architecture (MARBERTv2 / XLM-RoBERTa-large with Dual LID & Sentiment Heads)",
+        "Figure 3: Model 1 — From-Scratch PyTorch Transformer Architecture (Manual Pre-LN Encoder–Decoder + Optional Char-CNN/BiLSTM LID Head).",
+        "Figure 4: Model 3 — Shared-Encoder Joint Multitask Architecture (MARBERTv2 / XLM-RoBERTa-large with Dual LID & Sentiment Heads).",
     ]
 
     m_idx = 0
@@ -185,7 +195,6 @@ def _embed_figures_and_mermaid(md_text: str, report_dir: Path, mermaid_js_path: 
 
     processed = mermaid_pattern.sub(_mermaid_sub, md_text)
 
-    # Replace standard markdown image links ![Alt](path) with embedded base64 figures
     img_pattern = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
 
     def _img_sub(match: re.Match[str]) -> str:
@@ -212,7 +221,7 @@ def _embed_figures_and_mermaid(md_text: str, report_dir: Path, mermaid_js_path: 
 
 
 def _normalize_markdown_lists(md_text: str) -> str:
-    """Ensure GFM-style lists (without preceding blank lines or with 2-3 space nested indents) parse cleanly in Python-Markdown."""
+    """Ensure GFM-style lists parse cleanly in Python-Markdown."""
     lines = md_text.splitlines()
     out: List[str] = []
     list_item_re = re.compile(r"^(\s*)(?:[-*+]|\d+\.)\s+")
@@ -223,10 +232,8 @@ def _normalize_markdown_lists(md_text: str) -> str:
             prev = out[-1] if out else ""
             prev_m = list_item_re.match(prev)
             prev_indent = len(prev_m.group(1)) if prev_m else 0
-            # Insert a blank line before a top-level list if preceded by a non-list line OR an indented nested list item
             if indent == 0 and prev.strip() != "" and (not prev_m or prev_indent > 0):
                 out.append("")
-            # Python-Markdown requires 4 spaces per nested list level (convert 2-3 spaces -> 4 spaces)
             if 1 <= indent <= 3:
                 if prev.strip() != "" and not prev.startswith("    "):
                     out.append("")
@@ -237,16 +244,46 @@ def _normalize_markdown_lists(md_text: str) -> str:
     return "\n".join(out)
 
 
-def _group_consecutive_grid_figures(html_body: str) -> str:
-    """Wrap runs of 2+ consecutive `.grid-item-figure` blocks into clean 2-column CSS grids."""
-    # Remove any <p> wrappers markdown puts around standalone <figure> tags
+def _format_academic_blocks(html_body: str) -> str:
+    """Style the ACL/EMNLP centered title/author block, Abstract box, captions, and 2-col CM grids."""
+    # Unwrap <p> around standalone <figure>
     html_body = re.sub(r"<p>\s*(<figure\b.*?</figure>)\s*</p>", r"\1", html_body, flags=re.DOTALL)
 
+    # Wrap centered title + paper header block
+    header_re = re.compile(
+        r"(<h1>.*?</h1>)\s*<!-- PAPER_HEADER_START -->(.*?)<!-- PAPER_HEADER_END -->",
+        re.DOTALL,
+    )
+    html_body = header_re.sub(
+        r'<header class="paper-title-block">\1<div class="paper-authors">\2</div></header>',
+        html_body,
+    )
+
+    # Wrap Abstract section into classic indented ACL abstract box
+    abs_re = re.compile(
+        r"<h2>Abstract</h2>\s*(<p>.*?</p>)\s*<hr\s*/?>",
+        re.DOTALL,
+    )
+    html_body = abs_re.sub(
+        r'<section class="abstract-box"><div class="abstract-title">Abstract</div>\1</section>',
+        html_body,
+    )
+
+    # Style italic Table captions (`<p><em>Table N: ...</em></p>`) cleanly
+    html_body = re.sub(
+        r"<p><em>(Table \d+:.*?)</em></p>",
+        r'<p class="table-caption">\1</p>',
+        html_body,
+        flags=re.DOTALL,
+    )
+
+    # Group consecutive confusion matrices into crisp 2-column grids
     run_re = re.compile(
         r'(<figure class="grid-item-figure">.*?</figure>(?:\s*<figure class="grid-item-figure">.*?</figure>)+)',
         re.DOTALL,
     )
-    return run_re.sub(r'<div class="figure-grid">\1</div>', html_body)
+    html_body = run_re.sub(r'<div class="figure-grid">\1</div>', html_body)
+    return html_body
 
 
 def build_report_pdf(
@@ -255,7 +292,6 @@ def build_report_pdf(
     mermaid_js_path: Optional[Path] = None,
 ) -> Path:
     raw_md = report_md_path.read_text(encoding="utf-8")
-    # Strip HTML AUTO_BLOCK comments before conversion
     cleaned_md = re.sub(r"<!--\s*(?:END_)?AUTO_BLOCK:[A-Z0-9_]+\s*-->\n?", "", raw_md)
     cleaned_md = _embed_figures_and_mermaid(cleaned_md, report_md_path.parent, mermaid_js_path=mermaid_js_path)
     cleaned_md = _replace_inline_latex(cleaned_md)
@@ -265,168 +301,236 @@ def build_report_pdf(
         cleaned_md,
         extensions=["tables", "fenced_code", "sane_lists"],
     )
-    html_body = _group_consecutive_grid_figures(html_body)
+    html_body = _format_academic_blocks(html_body)
 
     full_html = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Cross-Lingual Code-Switching Analyzer — Final NLP Report</title>
+<title>Cross-Lingual Code-Switching Analyzer — ACL/EMNLP Research Report</title>
 <style>
   @page {{
     size: A4;
-    margin: 18mm 14mm 18mm 14mm;
+    margin: 19mm 17mm 19mm 17mm;
   }}
   * {{
     box-sizing: border-box;
   }}
   body {{
-    font-family: "Noto Sans", "Noto Sans Arabic", "DejaVu Sans", sans-serif;
-    font-size: 9.5pt;
-    line-height: 1.5;
-    color: #1e293b;
+    font-family: "Liberation Serif", Georgia, "DejaVu Serif", "Noto Sans Arabic", serif;
+    font-size: 9.8pt;
+    line-height: 1.48;
+    color: #111827;
     margin: 0;
     padding: 0;
   }}
-  h1 {{
-    font-size: 16.5pt;
-    line-height: 1.25;
-    color: #0f172a;
-    border-bottom: 2.5px solid #1d4ed8;
-    padding-bottom: 8px;
-    margin-top: 0;
-    margin-bottom: 12px;
-  }}
-  h2 {{
-    font-size: 12.5pt;
-    color: #1e3a8a;
+
+  /* Centered ACL / EMNLP Paper Title & Author Block */
+  header.paper-title-block {{
+    text-align: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
     border-bottom: 1px solid #cbd5e1;
-    padding-bottom: 4px;
-    margin-top: 18px;
-    margin-bottom: 8px;
+  }}
+  header.paper-title-block h1 {{
+    font-size: 15.5pt;
+    line-height: 1.28;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 9px 0;
+    border: none;
+    padding: 0;
+  }}
+  header.paper-title-block .paper-authors p {{
+    text-align: center;
+    font-size: 9.1pt;
+    line-height: 1.5;
+    margin: 0;
+    color: #1f2937;
+  }}
+  header.paper-title-block a {{
+    color: #1e3a8a;
+    text-decoration: none;
+    font-family: "Noto Sans Mono", monospace;
+    font-size: 8.2pt;
+  }}
+
+  /* Indented Academic Abstract */
+  section.abstract-box {{
+    margin: 10px 18px 16px 18px;
+    padding: 10px 14px;
+    background: #fafafa;
+    border-top: 1px solid #94a3b8;
+    border-bottom: 1px solid #94a3b8;
+    font-size: 9.1pt;
+    line-height: 1.45;
+    break-inside: avoid;
+  }}
+  .abstract-title {{
+    text-align: center;
+    font-weight: 700;
+    font-size: 10pt;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    color: #0f172a;
+  }}
+  section.abstract-box p {{
+    margin: 0;
+    text-align: justify;
+  }}
+
+  /* Academic Section Headings */
+  h2 {{
+    font-size: 11.8pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 16px;
+    margin-bottom: 6px;
+    padding-bottom: 2px;
+    border-bottom: 0.6pt solid #94a3b8;
     break-after: avoid;
     page-break-after: avoid;
   }}
   h3 {{
-    font-size: 10.5pt;
-    color: #0f172a;
-    margin-top: 13px;
-    margin-bottom: 6px;
+    font-size: 10.3pt;
+    font-weight: 700;
+    color: #1e293b;
+    margin-top: 11px;
+    margin-bottom: 4px;
     break-after: avoid;
     page-break-after: avoid;
   }}
   p {{
-    margin: 0 0 8px 0;
-    text-align: left;
+    margin: 0 0 7.5px 0;
+    text-align: justify;
+    hyphens: auto;
   }}
   ul, ol {{
-    margin: 4px 0 9px 0;
-    padding-left: 20px;
+    margin: 4px 0 8px 0;
+    padding-left: 19px;
   }}
   li {{
     margin-bottom: 3.5px;
+    text-align: justify;
   }}
   a {{
-    color: #1d4ed8;
+    color: #1e3a8a;
     text-decoration: none;
-  }}
-  code {{
-    font-family: "Noto Sans Mono", "Noto Sans Arabic", "DejaVu Sans Mono", monospace;
-    font-size: 8.2pt;
-    background: #f1f5f9;
-    color: #0f172a;
-    padding: 1px 4px;
-    border-radius: 3px;
-    word-break: break-word;
-    unicode-bidi: isolate;
-  }}
-  pre {{
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 5px;
-    padding: 8px 10px;
-    overflow-x: auto;
-    font-size: 8pt;
-    break-inside: avoid;
-  }}
-  blockquote {{
-    margin: 8px 0 10px 0;
-    padding: 8px 12px;
-    background: #eff6ff;
-    border-left: 3.5px solid #2563eb;
-    border-radius: 0 4px 4px 0;
-    color: #1e293b;
-    break-inside: avoid;
-  }}
-  blockquote p:last-child {{
-    margin-bottom: 0;
   }}
   hr {{
     border: none;
-    border-top: 1px solid #e2e8f0;
-    margin: 14px 0;
+    border-top: 0.5pt solid #cbd5e1;
+    margin: 12px 0;
   }}
+  code {{
+    font-family: "Noto Sans Mono", "Noto Sans Arabic", "Liberation Mono", monospace;
+    font-size: 8.1pt;
+    background: #f3f4f6;
+    color: #111827;
+    padding: 0.5px 3.5px;
+    border-radius: 2px;
+    word-break: break-word;
+    unicode-bidi: isolate;
+  }}
+  blockquote {{
+    margin: 8px 14px;
+    padding: 6px 12px;
+    background: #f9fafb;
+    border-left: 2.5px solid #475569;
+    font-size: 9.2pt;
+    color: #1f2937;
+    break-inside: avoid;
+  }}
+
+  /* Booktabs-Style Academic Tables (top/mid/bottom rules, NO vertical gridlines, NO loud blue header) */
   table {{
     width: 100%;
     border-collapse: collapse;
-    margin: 8px 0 12px 0;
-    font-size: 8.1pt;
-    line-height: 1.35;
+    margin: 9px 0 5px 0;
+    font-family: "Liberation Sans", "Noto Sans", "Noto Sans Arabic", sans-serif;
+    font-size: 7.9pt;
+    line-height: 1.34;
+    border-top: 1.4pt solid #0f172a;
+    border-bottom: 1.4pt solid #0f172a;
   }}
   thead {{
     display: table-header-group;
+  }}
+  thead tr {{
+    border-bottom: 0.85pt solid #0f172a;
   }}
   tr {{
     break-inside: avoid;
     page-break-inside: avoid;
   }}
   th {{
-    background: #1e3a8a;
-    color: #ffffff;
-    font-weight: 600;
-    padding: 5.5px 6px;
-    border: 1px solid #1e3a8a;
+    background: transparent;
+    color: #0f172a;
+    font-weight: 700;
+    padding: 5px 5.5px;
+    border: none;
     text-align: left;
+    vertical-align: bottom;
   }}
   td {{
-    padding: 4.5px 6px;
-    border: 1px solid #cbd5e1;
+    padding: 4px 5.5px;
+    border: none;
+    border-bottom: 0.35pt solid #e5e7eb;
     vertical-align: top;
+    color: #111827;
+  }}
+  tbody tr:last-child td {{
+    border-bottom: none;
   }}
   tbody tr:nth-child(even) {{
     background: #f8fafc;
   }}
+  p.table-caption {{
+    font-family: "Liberation Serif", Georgia, "Noto Sans Arabic", serif;
+    font-size: 8.4pt;
+    color: #374151;
+    font-style: italic;
+    margin: 3px 0 11px 0;
+    text-align: left;
+    line-height: 1.35;
+    break-before: avoid;
+    page-break-before: avoid;
+  }}
+
   .math-inline {{
-    font-family: "DejaVu Serif", Georgia, serif;
+    font-family: "Liberation Serif", "DejaVu Serif", Georgia, serif;
     font-style: italic;
   }}
+
+  /* Academic Figures */
   figure {{
-    margin: 8px auto 10px auto;
-    padding: 7px;
+    margin: 8px auto 11px auto;
+    padding: 6px;
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
+    border: 0.5pt solid #e2e8f0;
+    border-radius: 3px;
     text-align: center;
     break-inside: avoid;
     page-break-inside: avoid;
   }}
   figure.plot-figure img {{
-    max-width: 96%;
-    max-height: 300px;
+    max-width: 95%;
+    max-height: 280px;
     height: auto;
     display: block;
     margin: 0 auto;
   }}
   figure.loss-figure img {{
-    max-width: 92%;
-    max-height: 205px;
+    max-width: 90%;
+    max-height: 195px;
     height: auto;
     display: block;
     margin: 0 auto;
   }}
   figure.diagram-figure img {{
-    max-width: 98%;
-    max-height: 340px;
+    max-width: 97%;
+    max-height: 315px;
     height: auto;
     display: block;
     margin: 0 auto;
@@ -434,26 +538,27 @@ def build_report_pdf(
   .figure-grid {{
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin: 10px 0 12px 0;
+    gap: 9px;
+    margin: 8px 0 11px 0;
   }}
   .figure-grid figure.grid-item-figure {{
     margin: 0;
-    padding: 6px;
+    padding: 5px;
   }}
   .figure-grid figure.grid-item-figure img {{
     width: 100%;
-    max-height: 220px;
+    max-height: 215px;
     object-fit: contain;
     display: block;
     margin: 0 auto;
   }}
   figcaption {{
-    margin-top: 5px;
-    font-size: 7.9pt;
-    color: #475569;
+    margin-top: 4px;
+    font-family: "Liberation Serif", Georgia, "Noto Sans Arabic", serif;
+    font-size: 8.2pt;
+    color: #374151;
     font-style: italic;
-    line-height: 1.3;
+    line-height: 1.32;
   }}
 </style>
 </head>
@@ -473,19 +578,19 @@ def build_report_pdf(
             format="A4",
             print_background=True,
             display_header_footer=True,
-            margin={"top": "18mm", "bottom": "18mm", "left": "14mm", "right": "14mm"},
+            margin={"top": "19mm", "bottom": "19mm", "left": "17mm", "right": "17mm"},
             header_template=(
-                '<div style="width:100%;font-size:7.5pt;color:#64748b;padding:0 14mm;'
-                'display:flex;justify-content:space-between;font-family:Noto Sans,sans-serif;">'
-                '<span>Cross-Lingual Code-Switching Analyzer — NLP Final Project (Option 1)</span>'
-                '<span>Alexandria National University</span>'
+                '<div style="width:100%;font-size:7.4pt;color:#64748b;padding:0 17mm;'
+                'display:flex;justify-content:space-between;font-family:Liberation Serif,Georgia,serif;font-style:italic;">'
+                '<span>Cross-Lingual Code-Switching Analyzer (Arabic–Franco–English)</span>'
+                '<span>Alexandria National University — NLP Final Project</span>'
                 '</div>'
             ),
             footer_template=(
-                '<div style="width:100%;font-size:7.5pt;color:#64748b;padding:0 14mm;'
-                'display:flex;justify-content:space-between;font-family:Noto Sans,sans-serif;">'
+                '<div style="width:100%;font-size:7.4pt;color:#64748b;padding:0 17mm;'
+                'display:flex;justify-content:space-between;font-family:Liberation Serif,Georgia,serif;">'
                 '<span>github.com/omar-hamed-cs/arabic-english-codeswitching-analyzer</span>'
-                '<span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>'
+                '<span><span class="pageNumber"></span> / <span class="totalPages"></span></span>'
                 '</div>'
             ),
         )
@@ -494,7 +599,7 @@ def build_report_pdf(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Export docs/report.md to docs/report.pdf with rendered Mermaid diagrams & embedded figures")
+    parser = argparse.ArgumentParser(description="Export docs/report.md to ACL/EMNLP-style docs/report.pdf")
     parser.add_argument("--input", default="docs/report.md", help="Path to source Markdown report")
     parser.add_argument("--output", default="docs/report.pdf", help="Path to destination PDF")
     parser.add_argument("--mermaid-js", default=None, help="Optional local path to mermaid.min.js")
@@ -505,7 +610,7 @@ def main() -> None:
         output_pdf_path=Path(args.output),
         mermaid_js_path=Path(args.mermaid_js) if args.mermaid_js else None,
     )
-    print(f"Exported clean PDF report to: {out} ({out.stat().st_size:,} bytes)")
+    print(f"Exported ACL/EMNLP PDF report to: {out} ({out.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

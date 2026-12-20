@@ -139,3 +139,46 @@ def test_a100_config_profile_and_bf16_stability():
     logits, _ = model(src, tgt)
     assert logits.dtype == torch.bfloat16
     assert torch.isfinite(logits).all()
+
+
+def test_scratch_seq2seq_beam_search_decode_and_length_penalty():
+    """Verify manual beam search (beam_size=4 and beam_size=1) matches greedy when k=1 and stays valid."""
+    torch.manual_seed(7)
+    model = ScratchSeq2SeqNormalizer(
+        src_vocab_size=28, tgt_vocab_size=28, d_model=32, num_heads=4,
+        num_encoder_layers=2, num_decoder_layers=2, d_ff=64, dropout=0.0,
+    )
+    model.eval()
+    src = torch.tensor([[2, 5, 6, 7, 3, 0], [2, 9, 10, 11, 12, 3]])
+
+    greedy = model.greedy_decode(src, bos_id=2, eos_id=3, max_len=12)
+    beam1 = model.beam_search_decode(src, bos_id=2, eos_id=3, max_len=12, beam_size=1)
+    assert torch.equal(greedy, beam1)
+
+    beam4 = model.beam_search_decode(src, bos_id=2, eos_id=3, max_len=12, beam_size=4, length_penalty=0.6)
+    beam4_repeat = model.beam_search_decode(src, bos_id=2, eos_id=3, max_len=12, beam_size=4, length_penalty=0.6)
+    assert beam4.shape[0] == 2
+    assert 1 <= beam4.shape[1] <= 12
+    assert (beam4[:, 0] == 2).all()
+    assert ((beam4 >= 0) & (beam4 < 28)).all()
+    assert torch.equal(beam4, beam4_repeat)
+
+
+def test_arabic_orthographic_normalization_and_metrics():
+    from src.evaluation.metrics import compute_normalization_metrics, normalize_arabic_orthography
+
+    assert normalize_arabic_orthography("إحنا جامدة أوى") == "احنا جامده اوي"
+    assert normalize_arabic_orthography("نظّفت الفوندو") == "نظفت الفوندو"
+
+    # Strict exact match is 0.0 due to alef hamza / taa-marbuta / yaa variants,
+    # while orthographic-normalized exact match & word accuracy must be 1.0!
+    refs = ["إحنا جميلة أوى", "المكان ممتاز"]
+    preds = ["احنا جميله اوي", "المكان ممتاز"]
+    m = compute_normalization_metrics(refs, preds)
+    assert m["exact_match"] == 0.5
+    assert m["ortho_exact_match"] == 1.0
+    assert m["ortho_cer"] == 0.0
+    assert m["ortho_word_accuracy"] == 1.0
+    assert 0.0 <= m["word_accuracy"] <= 1.0
+    assert 0.0 <= m["char_f1"] <= 1.0
+

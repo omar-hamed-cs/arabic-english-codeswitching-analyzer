@@ -53,20 +53,23 @@ arabic-english-codeswitching-analyzer/
 │   ├── architecture_guide.md                # Model 1, 2, 3, Ablations & Bonus technical documentation (RAG KB)
 │   ├── app_user_guide.md                    # Interactive Streamlit app documentation (RAG KB)
 │   ├── dataset_and_preprocessing.md         # Dataset cards, Franco-safe preprocessing & biases (RAG KB)
-│   ├── report.md                            # Complete 11-section report auto-synced with outputs/metrics/results.json
-│   └── report.pdf                           # Publication-ready PDF export with embedded figures & rendered Mermaid diagrams
+│   ├── report.md                            # ACL/EMNLP-style 11-section paper auto-synced with outputs/metrics/results.json
+│   ├── report.pdf                           # Publication-ready ACL-style PDF export with Booktabs tables, figures & Mermaid diagrams
+│   └── presentation.pptx                    # 11-slide 16:9 widescreen defense presentation deck with speaker notes
 ├── notebooks/
 │   ├── 01_eda_and_preprocessing.ipynb
 │   ├── 02_model1_scratch_transformer.ipynb
 │   ├── 03_model2_pretrained_separate.ipynb
 │   ├── 04_model3_multitask_and_ablations.ipynb
 │   ├── 05_evaluation_and_bonuses.ipynb
-│   └── colab_full_training_launcher.ipynb   # One-click Google Colab GPU full training notebook with per-stage Drive sync
+│   ├── colab_full_training_launcher.ipynb   # One-click Google Colab GPU full training notebook with per-stage Drive sync
+│   └── retrain_model1a_norm.ipynb           # Standalone fast Colab GPU notebook to retrain upgraded Model 1A (36k pairs + beam search) & Ablation 1
 ├── outputs/
 │   ├── figures/                             # 19 full-GPU plots (EDA, tokenizer fertility, loss curves, confusion matrices, robustness)
 │   └── metrics/results.json                 # Master full-GPU metrics + live 5-annotator Fleiss' kappa IAA ledger
 ├── scripts/
-│   ├── export_report_pdf.py                 # Renders Mermaid diagrams & exports docs/report.md -> docs/report.pdf
+│   ├── build_presentation.py                # Generates 11-slide widescreen docs/presentation.pptx dynamically from results.json & figures
+│   ├── export_report_pdf.py                 # Renders Mermaid diagrams & exports docs/report.md -> ACL-style docs/report.pdf
 │   ├── generate_notebooks.py                # Reproducible nbformat v4 notebook generator (absolute `from src...` imports)
 │   ├── import_google_sheet_annotations.py   # Multi-tab .xlsx / .csv 5-annotator importer & non-destructive IAA ledger merger
 │   ├── run_pipeline.py                      # End-to-end CLI runner (--mode smoke|full|a100 --stage all|...)

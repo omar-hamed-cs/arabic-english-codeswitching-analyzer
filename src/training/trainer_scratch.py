@@ -99,17 +99,28 @@ def train_scratch_normalizer(
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg_norm["lr"], weight_decay=cfg_norm["weight_decay"])
     total_steps = max(1, len(train_loader) * cfg_norm["epochs"])
-    warmup_steps = max(1, int(0.1 * total_steps))
+    warmup_ratio = float(cfg_norm.get("warmup_ratio", 0.1))
+    warmup_steps = max(1, int(warmup_ratio * total_steps))
     scheduler = torch.optim.lr_scheduler.LambdaLR(
         optimizer, lambda step: _cosine_warmup_lambda(step, warmup_steps, total_steps)
     )
-    criterion = nn.CrossEntropyLoss(ignore_index=tgt_vocab.pad_id, label_smoothing=cfg_norm.get("label_smoothing", 0.05))
+    criterion = nn.CrossEntropyLoss(ignore_index=tgt_vocab.pad_id, label_smoothing=cfg_norm.get("label_smoothing", 0.1))
     use_amp, amp_dtype, use_scaler, precision_label = resolve_amp_config(cfg_norm, device)
     scaler = torch.amp.GradScaler("cuda", enabled=use_scaler)
 
+    val_cer_samples = int(cfg_norm.get("val_cer_eval_samples", 0))
+    val_cer_subset = list(val_records)[:val_cer_samples] if val_cer_samples > 0 else []
+    beam_size = int(cfg_norm.get("beam_size", 4))
+    length_penalty = float(cfg_norm.get("length_penalty", 0.6))
+
     history: Dict[str, List[float]] = {"train_loss": [], "val_loss": []}
+    if val_cer_subset:
+        history["val_cer"] = []
+
     best_val_loss = float("inf")
-    patience = cfg_norm.get("patience", 4)
+    best_val_cer = float("inf")
+    best_monitor = float("inf")
+    patience = int(cfg_norm.get("patience", 6))
     stale_epochs = 0
     ckpt = Path(checkpoint_path)
     ckpt.parent.mkdir(parents=True, exist_ok=True)
@@ -157,8 +168,32 @@ def train_scratch_normalizer(
         history["train_loss"].append(round(mean_tr, 4))
         history["val_loss"].append(round(mean_va, 4))
 
-        if mean_va < best_val_loss:
+        cur_val_cer = None
+        if val_cer_subset:
+            val_preds = [
+                predict_scratch_normalizer_single(
+                    model, src_vocab, tgt_vocab, r["source"], device,
+                    max_len=cfg_norm["max_tgt_len"], beam_size=1,
+                )
+                for r in val_cer_subset
+            ]
+            cur_val_cer = float(compute_normalization_metrics(val_preds, [r["target"] for r in val_cer_subset])["cer"])
+            history["val_cer"].append(round(cur_val_cer, 4))
+
+        # Early stopping tracks combined validation CER (when enabled) or validation loss
+        improved = False
+        if cur_val_cer is not None:
+            if cur_val_cer < best_val_cer - 1e-4 or (abs(cur_val_cer - best_val_cer) <= 1e-4 and mean_va < best_val_loss):
+                improved = True
+                best_val_cer = min(best_val_cer, cur_val_cer)
+                best_val_loss = min(best_val_loss, mean_va)
+                best_monitor = best_val_cer
+        elif mean_va < best_val_loss:
+            improved = True
             best_val_loss = mean_va
+            best_monitor = best_val_loss
+
+        if improved:
             stale_epochs = 0
             torch.save(
                 {
@@ -167,6 +202,9 @@ def train_scratch_normalizer(
                     "src_vocab": src_vocab.to_dict(),
                     "tgt_vocab": tgt_vocab.to_dict(),
                     "best_val_loss": best_val_loss,
+                    "best_val_cer": None if cur_val_cer is None else best_val_cer,
+                    "beam_size": beam_size,
+                    "length_penalty": length_penalty,
                     "history": history,
                     "run_mode": run_mode,
                 },
@@ -178,33 +216,67 @@ def train_scratch_normalizer(
                 break
 
     train_time = round(time.time() - t0, 2)
-    plot_loss_curves(history, "Model 1A — Scratch Seq2Seq Normalizer", figure_path)
+    plot_loss_curves(
+        history,
+        "Model 1A — Scratch Seq2Seq Normalizer",
+        figure_path,
+        metric_key="val_cer" if "val_cer" in history else None,
+        metric_label="Val CER ↓",
+    )
 
-    # Reload best checkpoint and evaluate autoregressive decoding on test set
+    # Reload best checkpoint and evaluate beam search (and greedy baseline) on test set
     best_model, src_v, tgt_v = load_scratch_normalizer(ckpt, device=device)
     eval_subset = list(test_records)[:100]
-    preds = [
-        predict_scratch_normalizer_single(best_model, src_v, tgt_v, r["source"], device, max_len=cfg_norm["max_tgt_len"])
+    refs = [r["target"] for r in eval_subset]
+
+    beam_preds = [
+        predict_scratch_normalizer_single(
+            best_model, src_v, tgt_v, r["source"], device,
+            max_len=cfg_norm["max_tgt_len"], beam_size=beam_size, length_penalty=length_penalty,
+        )
         for r in eval_subset
     ]
-    refs = [r["target"] for r in eval_subset]
-    norm_metrics = compute_normalization_metrics(preds, refs)
+    norm_metrics = compute_normalization_metrics(beam_preds, refs)
+
+    greedy_preds = (
+        beam_preds
+        if beam_size <= 1
+        else [
+            predict_scratch_normalizer_single(
+                best_model, src_v, tgt_v, r["source"], device,
+                max_len=cfg_norm["max_tgt_len"], beam_size=1,
+            )
+            for r in eval_subset
+        ]
+    )
+    greedy_metrics = compute_normalization_metrics(greedy_preds, refs)
 
     samples = [
         {"source": r["source"], "reference": r["target"], "prediction": p}
-        for r, p in zip(eval_subset[:8], preds[:8])
+        for r, p in zip(eval_subset[:8], beam_preds[:8])
     ]
     return {
         "backbone": "From-Scratch Transformer Enc-Dec",
         "precision": precision_label,
         "params_millions": _count_params_millions(best_model),
+        "train_pairs_used": len(train_records),
         "train_time_sec": train_time,
         "epochs_ran": len(history["train_loss"]),
         "best_val_loss": round(best_val_loss, 4),
+        "best_val_cer": round(best_val_cer, 4) if best_val_cer < float("inf") else None,
+        "decoding": f"beam_search(k={beam_size}, lp={length_penalty})" if beam_size > 1 else "greedy",
+        "beam_size": beam_size,
+        "length_penalty": length_penalty,
         "norm_cer": norm_metrics["cer"],
         "norm_wer": norm_metrics["wer"],
         "norm_exact_match": norm_metrics["exact_match"],
+        "norm_ortho_exact_match": norm_metrics["ortho_exact_match"],
+        "norm_ortho_cer": norm_metrics["ortho_cer"],
+        "norm_word_accuracy": norm_metrics["word_accuracy"],
+        "norm_ortho_word_accuracy": norm_metrics["ortho_word_accuracy"],
         "norm_char_f1": norm_metrics["char_f1"],
+        "greedy_norm_cer": greedy_metrics["cer"],
+        "greedy_norm_char_f1": greedy_metrics["char_f1"],
         "history": history,
         "checkpoint": str(ckpt),
         "figure": str(figure_path),
@@ -229,10 +301,22 @@ def predict_scratch_normalizer_single(
     text: str,
     device: torch.device,
     max_len: int = 64,
+    beam_size: int = 1,
+    length_penalty: float = 0.6,
 ) -> str:
     src_ids = src_vocab.encode(text, add_bos=True, add_eos=True, max_len=model.config["max_src_len"])
     src_tensor = torch.tensor([src_ids], dtype=torch.long, device=device)
-    gen = model.greedy_decode(src_tensor, bos_id=tgt_vocab.bos_id, eos_id=tgt_vocab.eos_id, max_len=max_len)
+    if beam_size > 1:
+        gen = model.beam_search_decode(
+            src_tensor,
+            bos_id=tgt_vocab.bos_id,
+            eos_id=tgt_vocab.eos_id,
+            max_len=max_len,
+            beam_size=beam_size,
+            length_penalty=length_penalty,
+        )
+    else:
+        gen = model.greedy_decode(src_tensor, bos_id=tgt_vocab.bos_id, eos_id=tgt_vocab.eos_id, max_len=max_len)
     return tgt_vocab.decode(gen[0].tolist(), skip_special=True)
 
 
