@@ -214,9 +214,12 @@ def test_notebooks_use_absolute_imports_and_no_placeholders():
 def test_presentation_and_report_pdf_deliverables():
     from pptx import Presentation
 
-    pdf_path = PROJECT_ROOT / "docs" / "report.pdf"
+    paper_pdf = PROJECT_ROOT / "docs" / "paper.pdf"
+    report_pdf = PROJECT_ROOT / "docs" / "report.pdf"
     pptx_path = PROJECT_ROOT / "docs" / "presentation.pptx"
-    assert pdf_path.exists() and pdf_path.stat().st_size > 100_000
+    assert paper_pdf.exists() and paper_pdf.stat().st_size > 100_000
+    assert report_pdf.exists() and report_pdf.stat().st_size > 100_000
+    assert paper_pdf.read_bytes() != report_pdf.read_bytes(), "IEEE paper PDF and Technical Report PDF must be distinct!"
     assert pptx_path.exists() and pptx_path.stat().st_size > 100_000
 
     prs = Presentation(str(pptx_path))

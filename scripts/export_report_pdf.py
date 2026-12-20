@@ -1,21 +1,19 @@
-"""Export `docs/report.md` to an IEEE two-column research paper PDF (`docs/report.pdf`).
+"""Export `docs/report.md` to a modern single-column Technical Project Report PDF (`docs/report.pdf`).
+
+Companion to `scripts/export_paper_pdf.py` (which exports `docs/paper.md` as an
+IEEE two-column research paper to `docs/paper.pdf`).
 
 Features:
-  - Authentic IEEE two-column layout (`US Letter`, balanced margins, 9.5pt serif
-    body text in Liberation Serif / Times / Noto Sans Arabic, justified prose,
-    clean 0.24in column gutter).
-  - Full-width (`column-span: all`) centered IEEE title block with all 5 authors,
-    Student IDs, Alexandria National University affiliation, and GitHub link.
-  - Inline bold-italic `Abstract—` and `Index Terms—` at the top of Column 1.
-  - Centered IEEE small-caps Roman-numeral section headings (`I. INTRODUCTION`),
-    italic flush-left subsections (`A. ...`), hanging-indent `[1]` IEEE
-    references, centered `TABLE I`–`TABLE XI` captions ABOVE Booktabs tables,
-    and sequential `Fig. 1.`–`Fig. 15.` captions BELOW figures.
-  - Wide multi-column tables and wide figures/2-up grids span both columns
-    (`column-span: all`) while compact single-column plots flow naturally inside
-    individual columns.
+  - Dedicated executive Cover Page (Alexandria National University banner, title,
+    4-card KPI scorecard, 5-member Team Roster table, and hardware/repo metadata).
+  - Modern single-column technical engineering layout (`A4`, crisp Liberation Sans
+    + Noto Sans Arabic typography, navy section accent bars, highlighted callout
+    boxes, dark terminal blocks for CLI runbooks, and slate-header tables).
   - Renders every ```mermaid fenced diagram to a crisp 3x-DPI PNG image using
     headless Chromium + Mermaid.js (zero raw Mermaid code blocks in the PDF).
+  - Embeds all referenced PNG figures cleanly with sequential captions and 2-up
+    grids for loss curves and confusion matrices.
+  - Formats both inline and display LaTeX math cleanly without raw backslashes.
 
 Usage:
   python3 scripts/export_report_pdf.py
@@ -112,8 +110,8 @@ def render_mermaid_blocks_to_pngs(
                     flowchart: { useMaxWidth: false, htmlLabels: true, curve: "basis" },
                     themeVariables: {
                         fontFamily: "Liberation Sans, Noto Sans, Noto Sans Arabic, sans-serif",
-                        primaryColor: "#f8fafc",
-                        primaryBorderColor: "#1e293b",
+                        primaryColor: "#eff6ff",
+                        primaryBorderColor: "#1e3a8a",
                         primaryTextColor: "#0f172a",
                         lineColor: "#334155",
                         secondaryColor: "#f1f5f9",
@@ -142,55 +140,100 @@ def render_mermaid_blocks_to_pngs(
     return png_buffers
 
 
-def _replace_inline_latex(text: str) -> str:
-    """Convert lightweight inline LaTeX math expressions to crisp styled HTML symbols."""
-    replacements = {
-        r"\kappa": "&kappa;",
-        r"\alpha": "&alpha;",
-        r"\Delta": "&Delta;",
-        r"\ge": "&ge;",
-        r"\le": "&le;",
-        r"\to": "&rarr;",
-        r"\rightarrow": "&rarr;",
-        r"\times": "&times;",
-        r"\in": "&isin;",
-        r"\odot": "&odot;",
-        r"\nabla": "&nabla;",
-        r"\|": "&#8214;",
-        r"\text{LayerNorm}": "LayerNorm",
-    }
+def _convert_latex_expr(inner: str) -> str:
+    """Convert inline/display LaTeX expressions into clean styled HTML with zero raw backslashes."""
+    s = inner.strip()
+    # 1. Handle \text{...} first (non-italic upright)
+    s = re.sub(r"\\text\{([^}]+)\}", r'<span class="math-text">\1</span>', s)
+    # 2. Subscripts/superscripts with braces BEFORE \sqrt/\frac so nested d_{\text{model}} resolves cleanly
+    s = re.sub(r"_\{([^{}]+)\}", r"<sub>\1</sub>", s)
+    s = re.sub(r"\^\{([^{}]+)\}", r"<sup>\1</sup>", s)
+    # 3. Symbols — ordered longest-key-first so \top, \rightarrow never collide with \to
+    replacements = [
+        (r"\rightarrow", "&rarr;"),
+        (r"\qquad", "&emsp;&emsp;"),
+        (r"\Sigma", "&Sigma;"),
+        (r"\Delta", "&Delta;"),
+        (r"\kappa", "&kappa;"),
+        (r"\alpha", "&alpha;"),
+        (r"\sigma", "&sigma;"),
+        (r"\times", "&times;"),
+        (r"\cdot", "&middot;"),
+        (r"\odot", "&odot;"),
+        (r"\nabla", "&nabla;"),
+        (r"\quad", "&emsp;"),
+        (r"\big(", "("),
+        (r"\big)", ")"),
+        (r"\Big(", "("),
+        (r"\Big)", ")"),
+        (r"\left(", "("),
+        (r"\right)", ")"),
+        (r"\left[", "["),
+        (r"\right]", "]"),
+        (r"\sum", "&Sigma;"),
+        (r"\sin", '<span class="math-text">sin</span>'),
+        (r"\cos", '<span class="math-text">cos</span>'),
+        (r"\top", "T"),
+        (r"\ge", "&ge;"),
+        (r"\le", "&le;"),
+        (r"\to", "&rarr;"),
+        (r"\in", "&isin;"),
+        (r"\|", "&#8214;"),
+        (r"\{", "{"),
+        (r"\}", "}"),
+    ]
+    for k, v in replacements:
+        s = s.replace(k, v)
+    # 4. Single-char subscripts & superscripts (e.g., d_k, K^T, L_2)
+    s = re.sub(r"_([A-Za-z0-9])", r"<sub>\1</sub>", s)
+    s = re.sub(r"\^([A-Za-z0-9T])", r"<sup>\1</sup>", s)
+    # 5. Fractions and square roots (after inner braces have been resolved)
+    s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1) / (\2)", s)
+    s = re.sub(r"\\sqrt\{([^{}]+)\}", r"&radic;(\1)", s)
+    return s
 
-    def _sub(match: re.Match[str]) -> str:
-        inner = match.group(1)
-        for k, v in replacements.items():
-            inner = inner.replace(k, v)
-        inner = re.sub(r"_\{([^}]+)\}", r"<sub>\1</sub>", inner)
-        inner = re.sub(r"_([A-Za-z0-9])", r"<sub>\1</sub>", inner)
-        inner = re.sub(r"\\\{", "{", inner)
-        inner = re.sub(r"\\\}", "}", inner)
-        return f'<span class="math-inline">{inner}</span>'
 
-    return re.sub(r"\$([^$\n]+?)\$", _sub, text)
+def _replace_latex(text: str) -> str:
+    """Convert display $$...$$ and inline $...$ LaTeX expressions to crisp HTML."""
+    # Protect fenced code blocks so shell variables like $HOME aren't touched
+    code_blocks: List[str] = []
+
+    def _stash_code(m: re.Match[str]) -> str:
+        code_blocks.append(m.group(0))
+        return f"@@CODE_BLOCK_{len(code_blocks) - 1}@@"
+
+    text = re.sub(r"```.*?```", _stash_code, text, flags=re.DOTALL)
+
+    # Display math $$...$$
+    text = re.sub(
+        r"\$\$(.*?)\$\$",
+        lambda m: f'\n<div class="math-display">{_convert_latex_expr(m.group(1))}</div>\n',
+        text,
+        flags=re.DOTALL,
+    )
+    # Inline math $...$
+    text = re.sub(
+        r"(?<!\$)\$([^$\n]+?)\$(?!\$)",
+        lambda m: f'<span class="math-inline">{_convert_latex_expr(m.group(1))}</span>',
+        text,
+    )
+
+    for idx, block in enumerate(code_blocks):
+        text = text.replace(f"@@CODE_BLOCK_{idx}@@", block)
+    return text
 
 
 def _embed_figures_and_mermaid(md_text: str, report_dir: Path, mermaid_js_path: Optional[Path] = None) -> str:
-    """Replace Mermaid blocks and markdown images with sequential IEEE `Fig. N.` figures."""
+    """Replace Mermaid blocks and markdown image links with sequential numbered report figures."""
     mermaid_pattern = re.compile(r"```mermaid\s*\n(.*?)\n```", re.DOTALL)
     mermaid_codes = mermaid_pattern.findall(md_text)
     mermaid_pngs = render_mermaid_blocks_to_pngs(mermaid_codes, mermaid_js_path=mermaid_js_path)
 
-    diagram_meta = [
-        (
-            "Model 1 — From-Scratch PyTorch Transformer Architecture (Manual Pre-LN Encoder–Decoder + Optional Char-CNN/BiLSTM LID Head).",
-            "ieee-figure diagram-wide span-all",
-        ),
-        (
-            "Model 3 — Shared-Encoder Joint Multitask Architecture (MARBERTv2 / XLM-RoBERTa-large with Dual LID & Sentiment Heads).",
-            "ieee-figure diagram-col",
-        ),
+    diagram_captions = [
+        "Model 1 — From-Scratch PyTorch Transformer Architecture (Manual Pre-LN Encoder–Decoder + Optional Char-CNN/BiLSTM LID Head).",
+        "Model 3 — Shared-Encoder Joint Multitask Architecture (MARBERTv2 / XLM-RoBERTa-large with Dual LID & Sentiment Heads).",
     ]
 
-    # Walk Mermaid blocks AND image links in exact document order so Fig. 1..N are strictly sequential!
     combined_pattern = re.compile(r"```mermaid\s*\n(.*?)\n```|!\[([^\]]*)\]\(([^)]+)\)", re.DOTALL)
     fig_num = 0
     m_idx = 0
@@ -200,17 +243,14 @@ def _embed_figures_and_mermaid(md_text: str, report_dir: Path, mermaid_js_path: 
         fig_num += 1
         if match.group(1) is not None:
             b64 = base64.b64encode(mermaid_pngs[m_idx]).decode("ascii")
-            cap_body, cls = (
-                diagram_meta[m_idx]
-                if m_idx < len(diagram_meta)
-                else (f"Architecture Diagram {m_idx + 1}.", "ieee-figure diagram-wide span-all")
-            )
+            cap_body = diagram_captions[m_idx] if m_idx < len(diagram_captions) else f"Architecture Diagram {m_idx + 1}"
+            cls = "diagram-wide" if m_idx == 0 else "diagram-tall"
             m_idx += 1
-            caption = f"Fig. {fig_num}. {cap_body}"
+            caption = f"Figure {fig_num}: {cap_body}"
             return (
-                f'\n<figure class="{cls}">'
-                f'<img src="data:image/png;base64,{b64}" alt="{html.escape(caption)}" />'
-                f'<figcaption>{html.escape(caption)}</figcaption>'
+                f'\n<figure class="report-figure {cls}">\n'
+                f'  <img src="data:image/png;base64,{b64}" alt="{html.escape(caption)}" />\n'
+                f'  <figcaption>{html.escape(caption)}</figcaption>\n'
                 f'</figure>\n'
             )
 
@@ -222,18 +262,14 @@ def _embed_figures_and_mermaid(md_text: str, report_dir: Path, mermaid_js_path: 
         b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
         name = img_path.name
         if name.startswith("cm_"):
-            cls = "ieee-figure grid-cm-item"
+            cls = "grid-cm-item"
         elif name.startswith("loss_"):
-            cls = "ieee-figure grid-loss-item"
-        elif name in ("eda_distributions.png", "robustness_degradation.png"):
-            cls = "ieee-figure plot-wide span-all"
+            cls = "grid-loss-item"
         else:
-            cls = "ieee-figure plot-col"
-
-        cap_body = alt if alt.endswith(".") else f"{alt}."
-        caption = f"Fig. {fig_num}. {cap_body}"
+            cls = "plot-figure"
+        caption = f"Figure {fig_num}: {alt}"
         return (
-            f'\n<figure class="{cls}">'
+            f'\n<figure class="report-figure {cls}">'
             f'<img src="data:image/png;base64,{b64}" alt="{html.escape(caption)}" />'
             f'<figcaption>{html.escape(caption)}</figcaption>'
             f'</figure>\n'
@@ -247,7 +283,15 @@ def _normalize_markdown_lists(md_text: str) -> str:
     lines = md_text.splitlines()
     out: List[str] = []
     list_item_re = re.compile(r"^(\s*)(?:[-*+]|\d+\.)\s+")
+    in_code = False
     for line in lines:
+        if line.strip().startswith("```"):
+            in_code = not in_code
+            out.append(line)
+            continue
+        if in_code:
+            out.append(line)
+            continue
         m = list_item_re.match(line)
         if m:
             indent = len(m.group(1))
@@ -266,93 +310,35 @@ def _normalize_markdown_lists(md_text: str) -> str:
     return "\n".join(out)
 
 
-def _format_ieee_blocks(html_body: str) -> str:
-    """Transform parsed Markdown HTML into authentic IEEE two-column direct-child blocks."""
-    # Unwrap <p> around standalone <figure>
+def _format_report_blocks(html_body: str) -> str:
+    """Post-process rendered Markdown HTML for clean single-column technical report presentation."""
+    # Remove the redundant top markdown H1 since the dedicated cover page renders the cover title
+    html_body = re.sub(
+        r"<h1>.*?</h1>\s*<!-- REPORT_COVER_START -->",
+        "<!-- REPORT_COVER_START -->",
+        html_body,
+        count=1,
+        flags=re.DOTALL,
+    )
+    html_body = html_body.replace("<!-- REPORT_COVER_START -->", "").replace("<!-- REPORT_COVER_END -->", "")
+
+    # Unwrap <p> around standalone <figure> or math-display
     html_body = re.sub(r"<p>\s*(<figure\b.*?</figure>)\s*</p>", r"\1", html_body, flags=re.DOTALL)
+    html_body = re.sub(r"<p>\s*(<div class=\"math-display\">.*?</div>)\s*</p>", r"\1", html_body, flags=re.DOTALL)
 
-    # 1. Full-width centered IEEE Title + Author + Affiliation Header
-    header_re = re.compile(
-        r"(<h1>.*?</h1>)\s*<!-- PAPER_HEADER_START -->(.*?)<!-- PAPER_HEADER_END -->",
-        re.DOTALL,
-    )
-
-    def _build_header(match: re.Match[str]) -> str:
-        h1_html = match.group(1)
-        authors_raw = match.group(2).strip()
-        # Format 5-author line into 2 balanced centered rows for IEEE polish
-        authors_raw = authors_raw.replace(
-            ", <strong>Mohamed Elsayed Mohamed Ahmed</strong>",
-            "<br /><strong>Mohamed Elsayed Mohamed Ahmed</strong>",
-        )
-        return (
-            f'<header class="ieee-title-block span-all">\n'
-            f'  {h1_html}\n'
-            f'  <div class="ieee-authors">{authors_raw}</div>\n'
-            f'</header>'
-        )
-
-    html_body = header_re.sub(_build_header, html_body)
-
-    # 2. Inline IEEE Abstract— + Index Terms— at top of Column 1
-    abs_re = re.compile(
-        r"<h2>Abstract</h2>\s*<p>(.*?)</p>\s*<p><strong>Index Terms—</strong>\s*(.*?)</p>",
-        re.DOTALL,
-    )
-    html_body = abs_re.sub(
-        r'<p class="ieee-abstract"><span class="ieee-lead">Abstract—</span>\1</p>\n'
-        r'<p class="ieee-keywords"><span class="ieee-lead">Index Terms—</span>\2</p>',
-        html_body,
-    )
-
-    # 3. Wrap IEEE Table Captions ABOVE Tables (`*TABLE I: ...*` followed by `<table>`)
-    #    Every table wrapper is a direct child with `span-all` so wide tables span both columns cleanly.
-    table_re = re.compile(
-        r"<p><em>(TABLE [IVXLCDM]+):\s*(.*?)</em></p>\s*(<table>.*?</table>)",
-        re.DOTALL,
-    )
-
-    def _wrap_table(match: re.Match[str]) -> str:
-        t_label = match.group(1).strip()
-        t_title = match.group(2).strip().rstrip(".")
-        t_html = match.group(3)
-        return (
-            f'<div class="ieee-table-wrap span-all">\n'
-            f'  <div class="ieee-table-label">{t_label}</div>\n'
-            f'  <div class="ieee-table-title">{t_title}</div>\n'
-            f'  {t_html}\n'
-            f'</div>'
-        )
-
-    html_body = table_re.sub(_wrap_table, html_body)
-
-    # 4. Pair consecutive loss-curve figures into 2-up full-width rows (3 clean rows of 2)
+    # Pair consecutive loss figures into 2-up rows
     loss_pair_re = re.compile(
-        r'(<figure class="ieee-figure grid-loss-item">.*?</figure>)\s*(<figure class="ieee-figure grid-loss-item">.*?</figure>)',
+        r'(<figure class="report-figure grid-loss-item">.*?</figure>)\s*(<figure class="report-figure grid-loss-item">.*?</figure>)',
         re.DOTALL,
     )
-    html_body = loss_pair_re.sub(r'<div class="ieee-fig-grid loss-grid span-all">\1\2</div>', html_body)
+    html_body = loss_pair_re.sub(r'<div class="figure-grid loss-grid">\1\2</div>', html_body)
 
-    # 5. Pair consecutive confusion matrices into 2-up full-width rows (2 clean rows of 2)
+    # Pair consecutive confusion matrices into 2-up rows
     cm_pair_re = re.compile(
-        r'(<figure class="ieee-figure grid-cm-item">.*?</figure>)\s*(<figure class="ieee-figure grid-cm-item">.*?</figure>)',
+        r'(<figure class="report-figure grid-cm-item">.*?</figure>)\s*(<figure class="report-figure grid-cm-item">.*?</figure>)',
         re.DOTALL,
     )
-    html_body = cm_pair_re.sub(r'<div class="ieee-fig-grid cm-grid span-all">\1\2</div>', html_body)
-
-    # 6. Style IEEE References `<ol>` with bracketed `[1]` hanging indents
-    refs_re = re.compile(r"(<h2>References</h2>\s*)<ol>(.*?)</ol>", re.DOTALL)
-    html_body = refs_re.sub(r'\1<ol class="ieee-refs">\2</ol>', html_body)
-
-    # 7. Span Appendix A heading + 1-line intro so XI + References balance cleanly above Appendix A + Table XI
-    app_re = re.compile(r"(<h2>Appendix A:.*?</h2>)\s*(<p>.*?</p>)", re.DOTALL)
-    html_body = app_re.sub(
-        r'<div class="ieee-appendix-head span-all">\1\2</div>',
-        html_body,
-    )
-
-    # 8. Strip standalone `<hr />` dividers (IEEE style uses clean typography/spacing)
-    html_body = re.sub(r"<hr\s*/?>", "", html_body)
+    html_body = cm_pair_re.sub(r'<div class="figure-grid cm-grid">\1\2</div>', html_body)
 
     return html_body
 
@@ -365,352 +351,395 @@ def build_report_pdf(
     raw_md = report_md_path.read_text(encoding="utf-8")
     cleaned_md = re.sub(r"<!--\s*(?:END_)?AUTO_BLOCK:[A-Z0-9_]+\s*-->\n?", "", raw_md)
     cleaned_md = _embed_figures_and_mermaid(cleaned_md, report_md_path.parent, mermaid_js_path=mermaid_js_path)
-    cleaned_md = _replace_inline_latex(cleaned_md)
+    cleaned_md = _replace_latex(cleaned_md)
     cleaned_md = _normalize_markdown_lists(cleaned_md)
 
     html_body = markdown.markdown(
         cleaned_md,
         extensions=["tables", "fenced_code", "sane_lists"],
     )
-    html_body = _format_ieee_blocks(html_body)
+    html_body = _format_report_blocks(html_body)
 
     full_html = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Cross-Lingual Code-Switching Analyzer — IEEE Research Paper</title>
+<title>Cross-Lingual Code-Switching Analyzer — Technical Project Report</title>
 <style>
   @page {{
-    size: letter;
-    margin: 0.72in 0.60in 0.78in 0.60in;
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
   }}
   * {{
     box-sizing: border-box;
   }}
   body {{
-    font-family: "Liberation Serif", "Times New Roman", "Noto Serif", "DejaVu Serif", "Noto Sans Arabic", Georgia, serif;
-    font-size: 9.5pt;
-    line-height: 1.30;
-    color: #0f172a;
+    font-family: "Liberation Sans", "Noto Sans", "DejaVu Sans", "Noto Sans Arabic", sans-serif;
+    font-size: 9.4pt;
+    line-height: 1.50;
+    color: #1e293b;
     margin: 0;
     padding: 0;
   }}
 
-  /* IEEE Two-Column Flow Container */
-  .ieee-body {{
-    column-count: 2;
-    column-gap: 0.24in;
-    column-fill: balance;
+  /* ===================== DEDICATED EXECUTIVE COVER PAGE ===================== */
+  .cover-page {{
+    page-break-after: always;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 254mm;
+    padding: 4px 0 2px 0;
   }}
-  .span-all {{
-    column-span: all;
+  .cover-banner {{
+    background: #0f172a;
+    color: #ffffff;
+    padding: 18px 22px;
+    border-radius: 6px;
+    border-bottom: 4px solid #2563eb;
+    box-shadow: inset 0 -2px 0 #0d9488;
   }}
-
-  /* Full-Width Centered IEEE Title & Author Block */
-  header.ieee-title-block {{
-    text-align: center;
-    margin: 0 0 12px 0;
-    padding: 0 10px 9px 10px;
-    border-bottom: 0.75pt solid #cbd5e1;
-  }}
-  header.ieee-title-block h1 {{
-    font-size: 18pt;
-    line-height: 1.20;
+  .cover-uni {{
+    font-size: 13.5pt;
     font-weight: 700;
-    color: #000000;
-    margin: 0 0 9px 0;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.08em;
+    color: #93c5fd;
+    margin-bottom: 4px;
   }}
-  header.ieee-title-block .ieee-authors p {{
-    text-align: center;
-    text-indent: 0;
-    font-size: 9.2pt;
-    line-height: 1.42;
-    margin: 0;
-    color: #111827;
-  }}
-  header.ieee-title-block a {{
-    color: #1e3a8a;
-    text-decoration: none;
-    font-family: "Liberation Mono", "Noto Sans Mono", monospace;
-    font-size: 7.9pt;
-  }}
-
-  /* IEEE Abstract & Index Terms (Column 1 Top) */
-  p.ieee-abstract {{
-    font-size: 8.8pt;
-    line-height: 1.30;
-    text-align: justify;
-    text-indent: 0;
-    margin: 0 0 6px 0;
-    font-weight: 400;
-    hyphens: auto;
-  }}
-  p.ieee-keywords {{
-    font-size: 8.5pt;
-    line-height: 1.28;
-    text-align: justify;
-    text-indent: 0;
-    margin: 0 0 10px 0;
-    color: #1f2937;
-  }}
-  span.ieee-lead {{
-    font-weight: 700;
-    font-style: italic;
-    color: #000000;
-  }}
-
-  /* IEEE Roman-Numeral Centered Small-Caps Section Headings */
-  h2 {{
+  .cover-course {{
     font-size: 10pt;
+    color: #e2e8f0;
+  }}
+  .cover-title-area {{
+    margin: 22px 0 18px 0;
+    padding: 16px 20px;
+    background: #f8fafc;
+    border-left: 5px solid #1e3a8a;
+    border-radius: 0 6px 6px 0;
+  }}
+  .cover-tag {{
+    font-size: 8.5pt;
     font-weight: 700;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #000000;
-    margin: 13px 0 5px 0;
+    letter-spacing: 0.08em;
+    color: #2563eb;
+    margin-bottom: 6px;
+  }}
+  h1.cover-title {{
+    font-size: 22pt;
+    line-height: 1.22;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 8px 0;
+    border: none;
     padding: 0;
-    break-after: avoid;
-    page-break-after: avoid;
   }}
-  /* IEEE Italic Flush-Left Subsections */
-  h3 {{
-    font-size: 9.5pt;
-    font-weight: 700;
-    font-style: italic;
+  p.cover-subtitle {{
+    font-size: 11pt;
+    line-height: 1.45;
+    color: #475569;
+    margin: 0;
     text-align: left;
-    color: #111827;
-    margin: 9px 0 3.5px 0;
-    break-after: avoid;
-    page-break-after: avoid;
   }}
-  .ieee-appendix-head {{
-    margin: 8px 0 2px 0;
-    break-after: avoid;
-    page-break-after: avoid;
+
+  /* 4-Card KPI Scorecard on Cover */
+  .cover-kpi-grid {{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 8px 0 20px 0;
   }}
-  .ieee-appendix-head h2 {{
-    margin: 6px 0 3px 0;
-  }}
-  .ieee-appendix-head p {{
+  .kpi-box {{
+    padding: 12px 10px;
+    border-radius: 6px;
     text-align: center;
-    text-indent: 0;
-    font-size: 8.6pt;
-    margin: 0 0 4px 0;
-    color: #374151;
+    border: 1px solid #cbd5e1;
+  }}
+  .kpi-blue  {{ background: #eff6ff; border-color: #93c5fd; }}
+  .kpi-teal  {{ background: #f0fdfa; border-color: #5eead4; }}
+  .kpi-green {{ background: #ecfdf5; border-color: #86efac; }}
+  .kpi-slate {{ background: #f8fafc; border-color: #cbd5e1; }}
+  .kpi-val {{
+    font-size: 14.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 3px;
+  }}
+  .kpi-blue .kpi-val  {{ color: #1d4ed8; }}
+  .kpi-teal .kpi-val  {{ color: #0f766e; }}
+  .kpi-green .kpi-val {{ color: #15803d; }}
+  .kpi-slate .kpi-val {{ color: #1e293b; }}
+  .kpi-lbl {{
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #0f172a;
+  }}
+  .kpi-sub {{
+    font-size: 7.7pt;
+    color: #64748b;
+    margin-top: 2px;
   }}
 
-  /* Justified IEEE Body Paragraphs */
+  .cover-section-label {{
+    font-size: 8.8pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #1e3a8a;
+    margin: 4px 0 6px 0;
+  }}
+  table.cover-team-table {{
+    margin: 0 0 18px 0;
+    font-size: 8.8pt;
+  }}
+  .cover-meta-grid {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }}
+  .meta-item {{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }}
+  .meta-k {{
+    font-size: 7.6pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #2563eb;
+  }}
+  .meta-v {{
+    font-size: 8.5pt;
+    color: #0f172a;
+    word-break: break-word;
+  }}
+
+  /* ===================== TECHNICAL REPORT BODY ===================== */
+  h2 {{
+    font-size: 12.8pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 18px 0 8px 0;
+    padding: 4px 0 4px 10px;
+    border-left: 4px solid #2563eb;
+    border-bottom: 1px solid #cbd5e1;
+    background: #f8fafc;
+    break-after: avoid;
+    page-break-after: avoid;
+  }}
+  h3 {{
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin: 13px 0 5px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }}
   p {{
-    margin: 0 0 5.5px 0;
+    margin: 0 0 8px 0;
     text-align: justify;
-    text-indent: 0.14in;
-    hyphens: auto;
   }}
-  h2 + p, h3 + p, .span-all + p, figure + p {{
-    text-indent: 0;
-  }}
-
   ul, ol {{
-    margin: 3px 0 6px 0;
-    padding-left: 16px;
+    margin: 4px 0 9px 0;
+    padding-left: 20px;
   }}
   li {{
-    margin-bottom: 2.5px;
-    text-align: justify;
+    margin-bottom: 4px;
   }}
   a {{
-    color: #1e3a8a;
+    color: #1d4ed8;
     text-decoration: none;
   }}
+  hr {{
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 14px 0;
+  }}
   code {{
-    font-family: "Noto Sans Mono", "Noto Sans Arabic", "Liberation Mono", monospace;
-    font-size: 7.4pt;
-    background: #f3f4f6;
-    color: #111827;
-    padding: 0.2px 2.4px;
-    border-radius: 2px;
+    font-family: "Noto Sans Mono", "Liberation Mono", "Noto Sans Arabic", monospace;
+    font-size: 8.0pt;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 3px;
     word-break: break-word;
     unicode-bidi: isolate;
   }}
+
+  /* Dark Terminal Code Block for CLI Runbook */
+  pre {{
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 11px 14px;
+    border-radius: 6px;
+    border-left: 4px solid #38bdf8;
+    overflow-x: auto;
+    margin: 8px 0 12px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }}
+  pre code {{
+    background: transparent;
+    color: #e2e8f0;
+    padding: 0;
+    font-size: 7.9pt;
+    line-height: 1.45;
+    white-space: pre-wrap;
+  }}
+
+  /* Technical Highlight Callouts */
+  blockquote {{
+    margin: 9px 0 11px 0;
+    padding: 9px 13px;
+    background: #f0f7ff;
+    border-left: 3.5px solid #2563eb;
+    border-radius: 0 5px 5px 0;
+    font-size: 8.9pt;
+    line-height: 1.46;
+    color: #0f172a;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }}
+  blockquote p {{
+    text-align: left;
+  }}
+  blockquote p:last-child {{
+    margin-bottom: 0;
+  }}
+
+  /* Math Formatting */
   .math-inline {{
     font-family: "Liberation Serif", "DejaVu Serif", Georgia, serif;
     font-style: italic;
   }}
-
-  /* IEEE Booktabs Tables (Centered TABLE I Caption ABOVE Top Rule, Spanning Both Columns) */
-  .ieee-table-wrap {{
+  .math-text {{
+    font-style: normal;
+  }}
+  .math-display {{
     margin: 8px 0 10px 0;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    text-align: center;
+    font-family: "Liberation Serif", "DejaVu Serif", Georgia, serif;
+    font-size: 10.2pt;
+    font-style: italic;
+    color: #0f172a;
     break-inside: avoid;
-    page-break-inside: avoid;
   }}
-  .ieee-table-label {{
-    text-align: center;
-    font-size: 8.4pt;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: #000000;
-    margin-bottom: 1.5px;
-  }}
-  .ieee-table-title {{
-    text-align: center;
-    font-size: 8.0pt;
-    font-variant: small-caps;
-    letter-spacing: 0.02em;
-    color: #1f2937;
-    margin-bottom: 4.5px;
-    line-height: 1.25;
-  }}
+
+  /* Modern Technical Report Tables (Navy Header + Crisp Borders) */
   table {{
     width: 100%;
     border-collapse: collapse;
-    margin: 0;
-    font-family: "Liberation Sans", "Noto Sans", "Noto Sans Arabic", sans-serif;
-    font-size: 7.4pt;
-    line-height: 1.28;
-    border-top: 1.35pt solid #000000;
-    border-bottom: 1.35pt solid #000000;
+    margin: 8px 0 11px 0;
+    font-size: 8.0pt;
+    line-height: 1.36;
+    border: 1px solid #cbd5e1;
   }}
   thead {{
     display: table-header-group;
-  }}
-  thead tr {{
-    border-bottom: 0.8pt solid #000000;
   }}
   tr {{
     break-inside: avoid;
     page-break-inside: avoid;
   }}
   th {{
-    background: transparent;
-    color: #000000;
+    background: #0f172a;
+    color: #ffffff;
     font-weight: 700;
-    padding: 4px 4.5px;
-    border: none;
+    padding: 6px 6px;
+    border-bottom: 2px solid #2563eb;
     text-align: left;
-    vertical-align: bottom;
+    vertical-align: middle;
   }}
   td {{
-    padding: 3.2px 4.5px;
-    border: none;
-    border-bottom: 0.35pt solid #e5e7eb;
+    padding: 5px 6px;
+    border-bottom: 0.6pt solid #e2e8f0;
     vertical-align: top;
-    color: #111827;
-  }}
-  tbody tr:last-child td {{
-    border-bottom: none;
+    color: #1e293b;
   }}
   tbody tr:nth-child(even) {{
     background: #f8fafc;
   }}
+  tbody tr:last-child td {{
+    border-bottom: none;
+  }}
 
-  /* IEEE Figures (Single-Column and Full-Width Spanned, Fig. N. Caption Below) */
-  figure.ieee-figure {{
-    margin: 7px 0 9px 0;
-    padding: 4px;
+  /* Report Figures & 2-Up Grids */
+  figure.report-figure {{
+    margin: 9px auto 12px auto;
+    padding: 7px;
     background: #ffffff;
-    border: 0.45pt solid #e2e8f0;
-    border-radius: 2px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
     text-align: center;
     break-inside: avoid;
     page-break-inside: avoid;
   }}
-  figure.plot-col img {{
-    width: 100%;
-    max-height: 195px;
-    object-fit: contain;
-    display: block;
-    margin: 0 auto;
-  }}
-  figure.diagram-col img {{
+  figure.plot-figure img {{
     max-width: 96%;
-    max-height: 280px;
-    height: auto;
-    display: block;
-    margin: 0 auto;
-  }}
-  figure.plot-wide img {{
-    max-width: 98%;
-    max-height: 210px;
+    max-height: 260px;
     height: auto;
     display: block;
     margin: 0 auto;
   }}
   figure.diagram-wide img {{
-    max-width: 99%;
-    max-height: 225px;
+    max-width: 98%;
+    max-height: 280px;
     height: auto;
     display: block;
     margin: 0 auto;
   }}
-
-  /* Full-Width 2-Up Figure Grids (Loss Curves & Confusion Matrices) */
-  .ieee-fig-grid {{
+  figure.diagram-tall img {{
+    max-width: 60%;
+    max-height: 320px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }}
+  .figure-grid {{
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin: 6px 0 8px 0;
+    gap: 10px;
+    margin: 8px 0 11px 0;
     break-inside: avoid;
     page-break-inside: avoid;
   }}
-  .ieee-fig-grid figure.ieee-figure {{
+  .figure-grid figure.report-figure {{
     margin: 0;
-    padding: 4px;
+    padding: 6px;
   }}
   .loss-grid figure img {{
     width: 100%;
-    max-height: 145px;
+    max-height: 155px;
     object-fit: contain;
     display: block;
     margin: 0 auto;
   }}
   .cm-grid figure img {{
     width: 100%;
-    max-height: 185px;
+    max-height: 195px;
     object-fit: contain;
     display: block;
     margin: 0 auto;
   }}
   figcaption {{
-    margin-top: 3.5px;
-    font-family: "Liberation Serif", "Times New Roman", "Noto Sans Arabic", Georgia, serif;
-    font-size: 7.9pt;
-    color: #1f2937;
-    font-style: normal;
-    line-height: 1.24;
-    text-align: center;
-  }}
-
-  /* IEEE Bracketed Hanging-Indent References */
-  ol.ieee-refs {{
-    list-style: none;
-    counter-reset: ref-counter;
-    padding-left: 0;
-    margin: 4px 0 8px 0;
-  }}
-  ol.ieee-refs li {{
-    counter-increment: ref-counter;
-    position: relative;
-    padding-left: 19px;
-    margin-bottom: 3.8px;
+    margin-top: 5px;
     font-size: 8.1pt;
-    line-height: 1.28;
-    text-align: justify;
-    hyphens: auto;
-  }}
-  ol.ieee-refs li::before {{
-    content: "[" counter(ref-counter) "]";
-    position: absolute;
-    left: 0;
-    top: 0;
-    color: #000000;
+    color: #475569;
+    font-style: italic;
+    line-height: 1.32;
   }}
 </style>
 </head>
 <body>
-<main class="ieee-body">
 {html_body}
-</main>
 </body>
 </html>"""
 
@@ -722,22 +751,22 @@ def build_report_pdf(
         page.wait_for_timeout(450)
         page.pdf(
             path=str(output_pdf_path),
-            format="Letter",
+            format="A4",
             print_background=True,
             display_header_footer=True,
-            margin={"top": "0.72in", "bottom": "0.78in", "left": "0.60in", "right": "0.60in"},
+            margin={"top": "18mm", "bottom": "18mm", "left": "16mm", "right": "16mm"},
             header_template=(
-                '<div style="width:100%;font-size:7.3pt;color:#475569;padding:0 0.60in;'
-                'display:flex;justify-content:space-between;font-family:Liberation Serif,Times New Roman,serif;font-style:italic;">'
-                '<span>Cross-Lingual Code-Switching Analyzer (Arabic–Franco–English)</span>'
-                '<span>Alexandria National University — NLP Final Project</span>'
+                '<div style="width:100%;font-size:7.3pt;color:#64748b;padding:0 16mm;'
+                'display:flex;justify-content:space-between;font-family:Liberation Sans,sans-serif;">'
+                '<span>Cross-Lingual Code-Switching Analyzer &mdash; Technical Project Report</span>'
+                '<span>Alexandria National University (NLP Option 1)</span>'
                 '</div>'
             ),
             footer_template=(
-                '<div style="width:100%;font-size:7.3pt;color:#475569;padding:0 0.60in;'
-                'display:flex;justify-content:space-between;font-family:Liberation Serif,Times New Roman,serif;">'
-                '<span>https://github.com/omar-hamed-cs/arabic-english-codeswitching-analyzer</span>'
-                '<span><span class="pageNumber"></span> / <span class="totalPages"></span></span>'
+                '<div style="width:100%;font-size:7.3pt;color:#64748b;padding:0 16mm;'
+                'display:flex;justify-content:space-between;font-family:Liberation Sans,sans-serif;">'
+                '<span>github.com/omar-hamed-cs/arabic-english-codeswitching-analyzer</span>'
+                '<span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>'
                 '</div>'
             ),
         )
@@ -746,7 +775,7 @@ def build_report_pdf(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Export docs/report.md to IEEE two-column docs/report.pdf")
+    parser = argparse.ArgumentParser(description="Export docs/report.md to single-column Technical Project Report PDF")
     parser.add_argument("--input", default="docs/report.md", help="Path to source Markdown report")
     parser.add_argument("--output", default="docs/report.pdf", help="Path to destination PDF")
     parser.add_argument("--mermaid-js", default=None, help="Optional local path to mermaid.min.js")
@@ -757,7 +786,7 @@ def main() -> None:
         output_pdf_path=Path(args.output),
         mermaid_js_path=Path(args.mermaid_js) if args.mermaid_js else None,
     )
-    print(f"Exported IEEE two-column PDF report to: {out} ({out.stat().st_size:,} bytes)")
+    print(f"Exported Technical Project Report PDF to: {out} ({out.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

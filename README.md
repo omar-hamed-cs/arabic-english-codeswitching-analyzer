@@ -53,8 +53,10 @@ arabic-english-codeswitching-analyzer/
 │   ├── architecture_guide.md                # Model 1, 2, 3, Ablations & Bonus technical documentation (RAG KB)
 │   ├── app_user_guide.md                    # Interactive Streamlit app documentation (RAG KB)
 │   ├── dataset_and_preprocessing.md         # Dataset cards, Franco-safe preprocessing & biases (RAG KB)
-│   ├── report.md                            # IEEE-style 11-section research paper auto-synced with outputs/metrics/results.json
-│   ├── report.pdf                           # Publication-ready IEEE two-column PDF with Booktabs tables, figures & Mermaid diagrams
+│   ├── paper.md                             # IEEE two-column research paper source auto-synced with outputs/metrics/results.json
+│   ├── paper.pdf                            # Publication-ready 11-page IEEE two-column research paper (TABLE I–XI, Fig. 1–15)
+│   ├── report.md                            # Comprehensive single-column technical project report auto-synced with results.json
+│   ├── report.pdf                           # Modern single-column technical project report PDF with cover page, KPI scorecard & runbook
 │   └── presentation.pptx                    # 11-slide 16:9 widescreen defense presentation deck with speaker notes
 ├── notebooks/
 │   ├── 01_eda_and_preprocessing.ipynb
@@ -68,7 +70,8 @@ arabic-english-codeswitching-analyzer/
 │   └── metrics/results.json                 # Master full-GPU metrics + live 5-annotator Fleiss' kappa IAA ledger
 ├── scripts/
 │   ├── build_presentation.py                # Generates 11-slide widescreen docs/presentation.pptx dynamically from results.json & figures
-│   ├── export_report_pdf.py                 # Renders Mermaid diagrams & exports docs/report.md -> IEEE two-column docs/report.pdf
+│   ├── export_paper_pdf.py                  # Renders Mermaid diagrams & exports docs/paper.md -> IEEE two-column docs/paper.pdf
+│   ├── export_report_pdf.py                 # Renders Mermaid diagrams & exports docs/report.md -> Technical Project Report docs/report.pdf
 │   ├── generate_notebooks.py                # Reproducible nbformat v4 notebook generator (absolute `from src...` imports)
 │   ├── import_google_sheet_annotations.py   # Multi-tab .xlsx / .csv 5-annotator importer & non-destructive IAA ledger merger
 │   ├── run_pipeline.py                      # End-to-end CLI runner (--mode smoke|full|a100 --stage all|...)
