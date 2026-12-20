@@ -805,7 +805,7 @@ def build_slide_03_datasets(prs: Presentation, results: Dict[str, Any]) -> None:
     headers = ["Corpus", "Task", "Clean Audited Scale", "Key Property"]
     rows = [
         ["HaifaCLG / Arabizi", "Word LID", "2,638 sents / 29,766 tok", "User-grouped; retains 6 script tags"],
-        ["Arabizi-MSA + Kit", "Script Norm", "36,236 train (25k/36k), 4k val", "Parallel Franco → Arabic script"],
+        ["Arabizi-MSA + Kit", "Script Norm", "25k train (of 36k), 4k val, 48 test", "Parallel Franco → Arabic script"],
         ["ArSarcasm-v2", "3-Class Sent", "10.6k tr / 1.9k val / 3.0k test", "5 Arabic dialects + sarcasm flags"],
         ["LinCE Hin–Eng", "Zero-Shot LID", "744 dev sents / 15,446 tok", "Unseen Romanized language pair"],
         ["Team Egyptian Corpus", "Eval & IAA", "200 posts / 2,203 tokens", "40 shared overlap + 160 unique"],
@@ -1027,9 +1027,9 @@ def build_slide_05_model1(prs: Presentation, results: Dict[str, Any], mermaid_pn
             "Model 1A · Char Seq2Seq Normalizer",
             TEAL,
             [
-                ("Baseline L4 Result: ", f"CER {_fmt(m1a['norm_cer'])}, Char-F1 {_fmt(m1a['norm_char_f1'])} ({m1a['params_millions']:.2f}M params, {m1a['train_time_sec']:.0f}s)."),
-                ("Upgraded 36k Recipe: ", "Unlocks all 36,236 pairs, scales to d=384, 6 heads, 4+4 layers, dropout 0.15, label smoothing 0.10."),
-                ("Beam Search & Ortho Metrics: ", "Manual length-penalized beam search (k=4) + Arabic orthographic exact match & word accuracy."),
+                ("Full-GPU L4 Result: ", f"CER {_fmt(m1a['norm_cer'])}, Char-F1 {_fmt(m1a['norm_char_f1'])} ({m1a['params_millions']:.2f}M params, {m1a['train_time_sec']:.0f}s)."),
+                ("Training Protocol: ", "25,000 clean Arabizi→Arabic pairs, Pre-LN 3+3 Enc-Dec, label smoothing 0.05, AdamW + cosine LR."),
+                ("Decoding & Ortho Metrics: ", "Supports greedy & manual beam search (k=4) + Arabic orthographic exact match & word accuracy."),
             ],
         ),
         (
@@ -1050,7 +1050,7 @@ def build_slide_05_model1(prs: Presentation, results: Dict[str, Any], mermaid_pn
     add_footer(slide, 5)
     set_notes(
         slide,
-        "[2:20–3:00] Model 1 is our from-scratch PyTorch Transformer built strictly from linear layers, LayerNorm, and matrix multiplications—verified automatically by an AST unit test that bans nn.Transformer and nn.MultiheadAttention. Model 1A is a full character-level Seq2Seq normalizer reaching 0.2676 CER and 0.8593 Char-F1 on the L4 baseline, and we upgraded its architecture with all 36k pairs and manual beam search (k=4) plus Arabic orthographic exact-match tracking. Model 1B with gated Char-CNN hits 0.9135 LID Macro-F1 in only 3.56M parameters and 16.6 seconds!",
+        "[2:20–3:00] Model 1 is our from-scratch PyTorch Transformer built strictly from linear layers, LayerNorm, and matrix multiplications—verified automatically by an AST unit test that bans nn.Transformer and nn.MultiheadAttention. Model 1A is a full character-level Seq2Seq normalizer reaching 0.2676 CER and 0.8593 Char-F1 on the NVIDIA L4 in 4.02M parameters, with manual beam search (k=4) and Arabic orthographic metrics built into the evaluation suite. Model 1B with gated Char-CNN hits 0.9135 LID Macro-F1 in only 3.56M parameters and 16.6 seconds!",
     )
 
 

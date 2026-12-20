@@ -194,7 +194,7 @@ def test_notebooks_use_absolute_imports_and_no_placeholders():
     assert "(Optional) Import Your Team's 5-Annotator Google Sheet" not in gen_src
 
     nb_files = sorted((PROJECT_ROOT / "notebooks").glob("*.ipynb"))
-    assert len(nb_files) == 7
+    assert len(nb_files) == 6
     for nb_path in nb_files:
         raw = nb_path.read_text(encoding="utf-8")
         assert "from ..src" not in raw, f"Relative import found in {nb_path.name}"
@@ -209,10 +209,6 @@ def test_notebooks_use_absolute_imports_and_no_placeholders():
                 or "RECOMPUTE_EDA = False" in raw
                 or "RUN_BONUSES = False" in raw
             )
-        if nb_path.name == "retrain_model1a_norm.ipynb":
-            assert "model1_scratch_norm" in raw
-            assert "ablation_normalization" in raw
-            assert "sample_gold.jsonl" in raw
 
 
 def test_presentation_and_report_pdf_deliverables():
