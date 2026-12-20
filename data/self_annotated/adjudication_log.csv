@@ -1,0 +1,82 @@
+id,task,item,votes,vote_counts,tie,resolved
+EG_002,sentiment,عاوز اسال بتستخدموا ايه عشان تحسنوا ال speaking غير chatgpt لانه محدود للاسف,"{""Omar"": ""NEU"", ""Malak"": ""NEU"", ""Yasser"": ""NEG"", ""Sayed"": ""NEG"", ""Ashraf"": ""NEU""}","{""NEU"": 3, ""NEG"": 2}",False,NEU
+EG_003,sentiment,beygeebo 7awaly 9 felfelat mesh mestahela el se3r,"{""Omar"": ""NEG"", ""Malak"": ""NEU"", ""Yasser"": ""NEG"", ""Sayed"": ""NEG"", ""Ashraf"": ""NEG""}","{""NEG"": 4, ""NEU"": 1}",False,NEG
+EG_003,lid,beygeebo (pos 0),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_003,lid,felfelat (pos 3),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_003,lid,mestahela (pos 5),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_005,sentiment,أنت تقدر تعيش من غير mobile تقدر تكون قاعد كده مش ماسك ال mobile عادي ؟,"{""Omar"": ""NEU"", ""Malak"": ""NEU"", ""Yasser"": ""NEG"", ""Sayed"": ""NEG"", ""Ashraf"": ""NEU""}","{""NEU"": 3, ""NEG"": 2}",False,NEU
+EG_006,lid,marrat (pos 0),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_006,lid,sayara (pos 3),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_006,lid,shy (pos 4),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_008,sentiment,mesh hay7esso abadan enaha 5alya men el gluten ana eshtarayt le benty elly betakol gluten cupcake cannoli,"{""Omar"": ""NEG"", ""Malak"": ""POS"", ""Yasser"": ""POS"", ""Sayed"": ""POS"", ""Ashraf"": ""POS""}","{""NEG"": 1, ""POS"": 4}",False,POS
+EG_008,lid,abadan (pos 2),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_008,lid,enaha (pos 3),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_008,lid,eshtarayt (pos 9),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_008,lid,le (pos 10),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_008,lid,benty (pos 11),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_008,lid,betakol (pos 13),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_009,sentiment,"لن يكفي في حلقة ولا في Season ولا في برنامج على الـ "" يوتيوب "" ،","{""Omar"": ""NEU"", ""Malak"": ""NEU"", ""Yasser"": ""NEG"", ""Sayed"": ""NEG"", ""Ashraf"": ""NEU""}","{""NEU"": 3, ""NEG"": 2}",False,NEU
+EG_013,sentiment,معرفش حد بيقرا خالص و مش لاقيه صاب اتكلم مع الناس فيه او ا recommend كتب الخ,"{""Omar"": ""NEU"", ""Malak"": ""NEG"", ""Yasser"": ""NEG"", ""Sayed"": ""NEG"", ""Ashraf"": ""NEU""}","{""NEU"": 2, ""NEG"": 3}",False,NEG
+EG_014,sentiment,giuseppe 7ata qeder yelaby talaby el 5as 3ashan el karkand el akla el mofaddala le gozy,"{""Omar"": ""NEG"", ""Malak"": ""POS"", ""Yasser"": ""POS"", ""Sayed"": ""POS"", ""Ashraf"": ""POS""}","{""NEG"": 1, ""POS"": 4}",False,POS
+EG_014,lid,qeder (pos 2),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_014,lid,yelaby (pos 3),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_014,lid,talaby (pos 4),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_014,lid,karkand (pos 9),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_014,lid,mofaddala (pos 13),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_014,lid,le (pos 14),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_014,lid,gozy (pos 15),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_015,sentiment,ف by chance روحت ودخلت ال test وعديت ال test,"{""Omar"": ""NEU"", ""Malak"": ""POS"", ""Yasser"": ""POS"", ""Sayed"": ""POS"", ""Ashraf"": ""POS""}","{""NEU"": 1, ""POS"": 4}",False,POS
+EG_016,lid,metwafra (pos 4),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_017,lid,eftar (pos 2),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_018,sentiment,ودا بحسب كلام سام سببه أن FTX US,"{""Omar"": ""NEG"", ""Malak"": ""NEU"", ""Yasser"": ""NEU"", ""Sayed"": ""NEU"", ""Ashraf"": ""NEU""}","{""NEG"": 1, ""NEU"": 4}",False,NEU
+EG_019,lid,tanyein (pos 6),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_019,lid,enno (pos 7),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_019,lid,yekoun (pos 9),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_019,lid,mobalagh (pos 11),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_019,lid,feeh (pos 12),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_020,sentiment,5od 3aseer el lemoon bel zangabeel,"{""Omar"": ""NEU"", ""Malak"": ""NEU"", ""Yasser"": ""NEU"", ""Sayed"": ""NEU"", ""Ashraf"": ""POS""}","{""NEU"": 4, ""POS"": 1}",False,NEU
+EG_020,lid,lemoon (pos 3),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_020,lid,zangabeel (pos 5),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_022,lid,methaly (pos 4),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_022,lid,teshrab (pos 6),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_024,lid,tagroba (pos 0),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_024,lid,kanat (pos 1),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_024,lid,marira (pos 2),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_024,lid,lan (pos 3),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_024,lid,marra (pos 7),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_027,lid,enni (pos 2),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_027,lid,enno (pos 4),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_027,lid,ma (pos 5),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_028,sentiment,عندك قانون جذب عام . The Secret ، يلّا !,"{""Omar"": ""NEU"", ""Malak"": ""POS"", ""Yasser"": ""POS"", ""Sayed"": ""POS"", ""Ashraf"": ""NEU""}","{""NEU"": 2, ""POS"": 3}",False,POS
+EG_029,sentiment,el masba7 yooagad feeh el za7le2a el ma2eya,"{""Omar"": ""NEU"", ""Malak"": ""NEU"", ""Yasser"": ""POS"", ""Sayed"": ""POS"", ""Ashraf"": ""NEU""}","{""NEU"": 3, ""POS"": 2}",False,NEU
+EG_029,lid,yooagad (pos 2),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_029,lid,feeh (pos 3),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_030,sentiment,yetasalo 3ala el sherta le 7al el moshkela,"{""Omar"": ""NEU"", ""Malak"": ""POS"", ""Yasser"": ""NEU"", ""Sayed"": ""NEU"", ""Ashraf"": ""NEG""}","{""NEU"": 3, ""POS"": 1, ""NEG"": 1}",False,NEU
+EG_030,lid,yetasalo (pos 0),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_030,lid,sherta (pos 3),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_030,lid,le (pos 4),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_031,lid,3D (pos 4),"{""Omar"": ""EN"", ""Malak"": ""EN"", ""Yasser"": ""EN"", ""Sayed"": ""AR"", ""Ashraf"": ""EN""}","{""EN"": 4, ""AR"": 1}",False,EN
+EG_032,lid,bein (pos 4),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_032,lid,dik (pos 7),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_032,lid,roumi (pos 9),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_033,lid,d (pos 2),"{""Omar"": ""OTHER"", ""Malak"": ""EN"", ""Yasser"": ""EN"", ""Sayed"": ""EN"", ""Ashraf"": ""OTHER""}","{""OTHER"": 2, ""EN"": 3}",False,EN
+EG_033,lid,Habitation (pos 4),"{""Omar"": ""OTHER"", ""Malak"": ""EN"", ""Yasser"": ""EN"", ""Sayed"": ""EN"", ""Ashraf"": ""OTHER""}","{""OTHER"": 2, ""EN"": 3}",False,EN
+EG_034,sentiment,mawzafeen mozheleen 3esht 2odam el makan dah 7awaly senteen,"{""Omar"": ""NEG"", ""Malak"": ""POS"", ""Yasser"": ""POS"", ""Sayed"": ""POS"", ""Ashraf"": ""POS""}","{""NEG"": 1, ""POS"": 4}",False,POS
+EG_034,lid,mawzafeen (pos 0),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_034,lid,mozheleen (pos 1),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_034,lid,senteen (pos 8),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_036,sentiment,Okay طيب مش ساعات ده بي . . ممكن يعمل مشاكل ؟,"{""Omar"": ""NEG"", ""Malak"": ""NEU"", ""Yasser"": ""NEG"", ""Sayed"": ""NEG"", ""Ashraf"": ""NEU""}","{""NEG"": 3, ""NEU"": 2}",False,NEG
+EG_037,sentiment,. Juicy ممكن يخلّي البرجر مش,"{""Omar"": ""NEU"", ""Malak"": ""NEG"", ""Yasser"": ""NEG"", ""Sayed"": ""NEG"", ""Ashraf"": ""NEG""}","{""NEU"": 1, ""NEG"": 4}",False,NEG
+EG_038,lid,feeh (pos 0),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_038,lid,nas (pos 1),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_038,lid,mestanniyin (pos 2),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_038,lid,neftar (pos 5),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_038,lid,sabahhan (pos 10),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_039,lid,la (pos 0),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_039,lid,sakan (pos 3),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_039,lid,feeh (pos 4),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_039,lid,marra (pos 5),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_039,lid,fatoor (pos 8),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_040,sentiment,beyeb2a 5atar b wogoud el ma3atef,"{""Omar"": ""NEU"", ""Malak"": ""NEG"", ""Yasser"": ""NEG"", ""Sayed"": ""NEG"", ""Ashraf"": ""NEG""}","{""NEU"": 1, ""NEG"": 4}",False,NEG
+EG_040,lid,b (pos 2),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
+EG_040,lid,wogoud (pos 3),"{""Omar"": ""AR"", ""Malak"": ""AR"", ""Yasser"": ""AR"", ""Sayed"": ""EN"", ""Ashraf"": ""AR""}","{""AR"": 4, ""EN"": 1}",False,AR
