@@ -19,7 +19,12 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from src.rag.knowledge_base import DocChunk, load_knowledge_base
+from src.rag.knowledge_base import (
+    DocChunk,
+    load_dense_embedder,
+    load_knowledge_base,
+    resolve_rag_embedder_device,
+)
 
 
 @dataclass
@@ -45,6 +50,7 @@ class DocumentationRAGPipeline:
         self.project_root = Path(project_root)
         self.chunks: List[DocChunk] = load_knowledge_base(self.project_root)
         self.dense_model_name = dense_model_name
+        self.dense_device: str = resolve_rag_embedder_device()
         self.dense_enabled = False
         self._embedder: Any = None
         self._dense_matrix: Optional[np.ndarray] = None
@@ -54,13 +60,17 @@ class DocumentationRAGPipeline:
         self._vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, stop_words="english")
         self._tfidf_matrix = self._vectorizer.fit_transform(corpus) if corpus else None
 
-        # 2. Optional dense semantic index
+        # 2. Optional dense semantic index (safe float32 on CPU for Apple Silicon, CUDA on GPU)
         if use_dense and corpus:
             try:
-                from sentence_transformers import SentenceTransformer
-
-                self._embedder = SentenceTransformer(dense_model_name)
-                embs = self._embedder.encode(corpus, normalize_embeddings=True, show_progress_bar=False)
+                self._embedder = load_dense_embedder(dense_model_name, device=self.dense_device)
+                embs = self._embedder.encode(
+                    corpus,
+                    device=self.dense_device,
+                    normalize_embeddings=True,
+                    convert_to_numpy=True,
+                    show_progress_bar=False,
+                )
                 self._dense_matrix = np.asarray(embs, dtype=np.float32)
                 self.dense_enabled = True
             except Exception:
@@ -78,7 +88,16 @@ class DocumentationRAGPipeline:
         lex_rank_map = {int(idx): rank + 1 for rank, idx in enumerate(lex_ranks)}
 
         if self.dense_enabled and self._embedder is not None and self._dense_matrix is not None:
-            q_emb = np.asarray(self._embedder.encode([query], normalize_embeddings=True, show_progress_bar=False), dtype=np.float32)
+            q_emb = np.asarray(
+                self._embedder.encode(
+                    [query],
+                    device=self.dense_device,
+                    normalize_embeddings=True,
+                    convert_to_numpy=True,
+                    show_progress_bar=False,
+                ),
+                dtype=np.float32,
+            )
             dense_scores = (self._dense_matrix @ q_emb[0]).astype(float)
             dense_ranks = np.argsort(-dense_scores)
             dense_rank_map = {int(idx): rank + 1 for rank, idx in enumerate(dense_ranks)}

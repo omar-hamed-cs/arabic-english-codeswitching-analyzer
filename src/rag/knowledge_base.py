@@ -158,3 +158,34 @@ def load_knowledge_base(project_root: str | Path) -> List[DocChunk]:
 
     chunks.extend(_build_metrics_chunks(root / "outputs" / "metrics" / "results.json"))
     return chunks
+
+
+def resolve_rag_embedder_device() -> str:
+    """Return a safe device string for SentenceTransformer embeddings (`cuda` if available, else `cpu`).
+
+    Explicitly avoids Apple Silicon MPS (`torch.backends.mps.is_available()`) when no CUDA GPU
+    is present to prevent Metal `MPSNDArrayMatrixMultiplication` assertion failures in Streamlit.
+    """
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            return "cuda"
+    except Exception:
+        pass
+    return "cpu"
+
+
+def load_dense_embedder(model_name: str, device: str | None = None) -> Any:
+    """Load a SentenceTransformer dense embedder safely in float32 (CUDA on GPU hosts, CPU on Apple Silicon)."""
+    from sentence_transformers import SentenceTransformer
+
+    target_device = device or resolve_rag_embedder_device()
+    embedder = SentenceTransformer(model_name, device=target_device)
+    if hasattr(embedder, "float"):
+        embedder = embedder.float()
+    if hasattr(embedder, "to"):
+        embedder = embedder.to(target_device)
+    if hasattr(embedder, "eval"):
+        embedder.eval()
+    return embedder

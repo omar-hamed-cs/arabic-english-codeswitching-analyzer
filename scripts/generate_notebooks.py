@@ -8,6 +8,99 @@ import nbformat as nbf
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 NB_DIR = PROJECT_ROOT / "notebooks"
 
+# Shared bootstrap cell embedded at the top of notebooks 01 through 05 so they run
+# seamlessly both locally (repo root or notebooks/) and on Google Colab without manual setup.
+_COLAB_AND_LOCAL_SETUP = """import importlib.util
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+REPO_URL = "https://github.com/omar-hamed-cs/arabic-english-codeswitching-analyzer.git"
+COLAB_REPO_DIR = Path("/content/arabic-english-codeswitching-analyzer")
+DRIVE_PROJECT_DIR = Path("/content/drive/MyDrive/NLP project")
+DRIVE_CKPTS_DIR = Path("/content/drive/MyDrive/NLP_CodeSwitching_Artifacts/checkpoints")
+IN_COLAB = ("google.colab" in sys.modules) or ("COLAB_RELEASE_TAG" in os.environ)
+
+
+def _locate_or_setup_project_root() -> Path:
+    # 1. Local execution (repo root or notebooks/ subdirectory)
+    for cand in (Path.cwd(), Path.cwd().parent):
+        if (cand / "src").is_dir():
+            return cand.resolve()
+
+    # 2. Existing Colab clone
+    if (COLAB_REPO_DIR / "src").is_dir():
+        subprocess.run(
+            ["git", "-C", str(COLAB_REPO_DIR), "pull", "--ff-only"],
+            check=False,
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        )
+        return COLAB_REPO_DIR
+
+    # 3. Auto-clone GitHub repository into /content/arabic-english-codeswitching-analyzer
+    clone_res = subprocess.run(
+        ["git", "clone", REPO_URL, str(COLAB_REPO_DIR)],
+        check=False,
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+    )
+    if clone_res.returncode == 0 and (COLAB_REPO_DIR / "src").is_dir():
+        return COLAB_REPO_DIR
+
+    # 4. Fallback if repo is private on Colab: mount Google Drive and locate project folder
+    if IN_COLAB:
+        from google.colab import drive
+        drive.mount("/content/drive", force_remount=False)
+        for drive_cand in (
+            DRIVE_PROJECT_DIR,
+            Path("/content/drive/MyDrive/arabic-english-codeswitching-analyzer"),
+        ):
+            if (drive_cand / "src").is_dir():
+                return drive_cand.resolve()
+
+    raise FileNotFoundError(
+        "Could not locate project root containing `src/`. Clone the repository or mount Google Drive at '/content/drive/MyDrive/NLP project'."
+    )
+
+
+PROJECT_ROOT = _locate_or_setup_project_root()
+os.chdir(PROJECT_ROOT)
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+# On Colab, link checkpoints/ from Google Drive artifacts if Drive is mounted and checkpoints/ is missing locally
+if IN_COLAB:
+    local_ckpts = PROJECT_ROOT / "checkpoints"
+    has_local_ckpts = local_ckpts.exists() and any(local_ckpts.glob("*.pt"))
+    if not has_local_ckpts and DRIVE_CKPTS_DIR.is_dir():
+        if local_ckpts.exists() and not local_ckpts.is_symlink():
+            try:
+                local_ckpts.rmdir()
+            except OSError:
+                pass
+        if not local_ckpts.exists():
+            try:
+                local_ckpts.symlink_to(DRIVE_CKPTS_DIR)
+                print(f"Linked Drive checkpoints: {local_ckpts} -> {DRIVE_CKPTS_DIR}")
+            except OSError:
+                shutil.copytree(DRIVE_CKPTS_DIR, local_ckpts, dirs_exist_ok=True)
+                print(f"Copied Drive checkpoints into {local_ckpts}")
+
+    # Install any missing dependencies on a fresh Colab runtime
+    missing_pkgs = [
+        p for p in ("datasets", "transformers", "openpyxl", "yaml", "nbformat")
+        if importlib.util.find_spec(p) is None
+    ]
+    if missing_pkgs and (PROJECT_ROOT / "requirements.txt").exists():
+        print(f"Installing missing dependencies on Colab: {missing_pkgs}")
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-q", "-r", str(PROJECT_ROOT / "requirements.txt")],
+            check=True,
+        )
+
+print("PROJECT_ROOT:", PROJECT_ROOT)"""
+
 
 def _make_nb(cells: list[tuple[str, str]]) -> nbf.NotebookNode:
     nb = nbf.v4.new_notebook()
@@ -40,18 +133,17 @@ This notebook covers:
 1. Loading & auditing all verified public datasets (`HaifaCLG/Arabizi` LID, `medievalo/arabizi-msa-transliteration` & `rabeeeehh/arabizi-kit-corpus` Normalization, `arbml/ArSarcasm_v2` Sentiment, `LinCE` Hindi–English Zero-Shot) plus our 200-utterance 5-annotator Egyptian team dataset (`data/self_annotated/sample_gold.jsonl`).
 2. Detecting missing values, duplicates, malformed rows, sequence length distributions, class imbalance, and dialect skew.
 3. Language-aware preprocessing preserving Franco digits (`2, 3, 5, 6, 7, 8, 9`) and punctuation.
-4. Explicit tokenizer splitting & subword fertility analysis comparing **`UBC-NLP/MARBERTv2`** vs. **`FacebookAI/xlm-roberta-large`** on Arabic script vs. Franco/Arabizi vs. English."""),
-        ("code", """import sys
-from pathlib import Path
+4. Explicit tokenizer splitting & subword fertility analysis comparing **`UBC-NLP/MARBERTv2`** vs. **`FacebookAI/xlm-roberta-large`** on Arabic script vs. Franco/Arabizi vs. English.
+
+> **Fast Inspection Mode (Default):** Runs cleanly top-to-bottom on Google Colab or locally using saved full-dataset audit outputs in `outputs/metrics/results.json` and `data/self_annotated/`. Set `RECOMPUTE_EDA = True` below to re-download Hugging Face corpora and recompute tokenizer fertility live."""),
+        ("code", _COLAB_AND_LOCAL_SETUP + """
+
 import pandas as pd
 from IPython.display import Image, display
 
-PROJECT_ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-
 from src.utils.seed import set_seed, get_hardware_summary
 from src.utils.config import load_config, ensure_dirs
+from src.utils.io import load_json
 from src.data.loaders import (
     load_lid_dataset,
     load_normalization_dataset,
@@ -63,17 +155,28 @@ from src.data.preprocessing import clean_social_text, tokenize_social_text, dete
 from src.data.normalizer import FrancoDialectNormalizer
 from src.evaluation.tokenizer_analysis import inspect_tokenizer_splitting
 
-MODE = "full"  # Set to "smoke" for quick local CPU/MPS verification
+MODE = "full"
+RECOMPUTE_EDA = False  # Set True to re-download public Hugging Face corpora & recompute tokenizer stats live
 cfg = load_config(mode=MODE)
 ensure_dirs(cfg)
 set_seed(cfg["project"]["seed"])
 print("Hardware:", get_hardware_summary())"""),
         ("md", "## 1. Load & Audit All Datasets"),
-        ("code", """lid_splits, lid_eda = load_lid_dataset(cache_dir=PROJECT_ROOT / "data/cache", seed=42, max_samples=None)
-norm_splits, norm_eda = load_normalization_dataset(seed=42, max_train_samples=None)
-sent_splits, sent_eda = load_sentiment_dataset(seed=42, max_samples=None)
-hineng_recs, hineng_eda = load_zero_shot_hineng_lid(max_samples=None, seed=42)
-self_recs = load_self_annotated_dataset(PROJECT_ROOT / "data/self_annotated/sample_gold.jsonl")
+        ("code", """self_recs = load_self_annotated_dataset(PROJECT_ROOT / "data/self_annotated/sample_gold.jsonl")
+ledger = load_json(PROJECT_ROOT / "outputs/metrics/results.json")
+
+if RECOMPUTE_EDA or "eda" not in ledger:
+    lid_splits, lid_eda = load_lid_dataset(cache_dir=PROJECT_ROOT / "data/cache", seed=42, max_samples=None)
+    norm_splits, norm_eda = load_normalization_dataset(seed=42, max_train_samples=None)
+    sent_splits, sent_eda = load_sentiment_dataset(seed=42, max_samples=None)
+    hineng_recs, hineng_eda = load_zero_shot_hineng_lid(max_samples=None, seed=42)
+else:
+    lid_splits = None
+    lid_eda = ledger["eda"]["lid"]
+    norm_eda = ledger["eda"]["normalization"]
+    sent_eda = ledger["eda"]["sentiment"]
+    hineng_eda = ledger.get("bonuses", {}).get("zero_shot_hineng_eda", {})
+    print("Loaded saved full-dataset EDA audit from outputs/metrics/results.json (set RECOMPUTE_EDA=True to recompute live).")
 
 print("=== LID (HaifaCLG/Arabizi) EDA ===")
 for k, v in lid_eda.items():
@@ -113,13 +216,18 @@ for ex in examples:
     })
 pd.set_option("display.max_colwidth", 120)
 display(pd.DataFrame(rows))"""),
-        ("md", "## 3. Pretrained Tokenizer Comparison: `UBC-NLP/MARBERTv2` vs. `FacebookAI/xlm-roberta-large`\nNotice how **MARBERTv2** keeps Arabic-script words almost intact (fertility ~1.1) while aggressively splitting Romanized Franco words (`3ayez`, `gamda`, `gedan`) into short subwords, whereas **XLM-RoBERTa-large** handles English and Latin subwords smoothly while splitting Arabic dialect morphology slightly more."),
+        ("md", "## 3. Pretrained Tokenizer Comparison: `UBC-NLP/MARBERTv2` vs. `FacebookAI/xlm-roberta-large`\nNotice how **MARBERTv2** keeps Arabic-script words almost intact (fertility ~1.13) while aggressively splitting Romanized Franco words (`3ayez`, `gamda`, `gedan`, fertility `2.195`) into short subwords, whereas **XLM-RoBERTa-large** handles English (`1.208`) and Franco (`1.997`) more smoothly while splitting Arabic script more (`1.851`)."),
         ("code", """fig_path = PROJECT_ROOT / "outputs/figures/tokenizer_fertility.png"
-tok_report = inspect_tokenizer_splitting(
-    tokenizer_names=("UBC-NLP/MARBERTv2", "FacebookAI/xlm-roberta-large"),
-    lid_records=lid_splits["test"],
-    figure_path=fig_path,
-)
+if RECOMPUTE_EDA or "tokenizer_analysis" not in ledger:
+    if lid_splits is None:
+        lid_splits, _ = load_lid_dataset(cache_dir=PROJECT_ROOT / "data/cache", seed=42, max_samples=None)
+    tok_report = inspect_tokenizer_splitting(
+        tokenizer_names=("UBC-NLP/MARBERTv2", "FacebookAI/xlm-roberta-large"),
+        lid_records=lid_splits["test"],
+        figure_path=fig_path,
+    )
+else:
+    tok_report = ledger["tokenizer_analysis"]
 
 for name, splits in tok_report["sentence_examples"].items():
     print(f"\\n=== {name} ===")
@@ -143,14 +251,10 @@ Strictly implements every Transformer component manually without `nn.Transformer
 - **Model 1A (`ScratchSeq2SeqNormalizer`):** Full Encoder–Decoder for character-level Franco/Arabizi → Arabic normalization.
 - **Model 1B (`ScratchEncoderLID`):** Token-classification head on the Scratch Encoder for word-level LID (with Ablation 2: Char-CNN & Char-BiLSTM).
 - **Model 1C (`ScratchEncoderSentiment`):** Pooled Scratch Encoder baseline for 3-class Sentiment."""),
-        ("code", """import ast
-import sys
-from pathlib import Path
-from IPython.display import Image, display
+        ("code", _COLAB_AND_LOCAL_SETUP + """
 
-PROJECT_ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+import ast
+from IPython.display import Image, display
 
 # 1. Automated AST Prohibition Audit
 src_path = PROJECT_ROOT / "src/models/scratch_transformer.py"
@@ -160,11 +264,16 @@ used = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)} | {n.id 
 violations = FORBIDDEN & used
 assert not violations, f"Prohibited modules detected: {violations}"
 print("AST Compliance Audit PASSED — zero prohibited PyTorch Transformer modules referenced.")"""),
-        ("md", "## 2. Train Model 1A (Seq2Seq Normalization), Model 1B (LID + Char Ablations), and Model 1C (Sentiment)"),
+        ("md", "## 2. Load Saved Full-GPU Model 1 Results (or Opt-In to Retrain)"),
         ("code", """from scripts.run_pipeline import run_pipeline
 
-MODE = "full"  # Set to "smoke" for fast local CPU/MPS verification
-run_pipeline(mode=MODE, stage="model1")"""),
+MODE = "full"
+RUN_TRAINING = False  # Set True only if you want to retrain all 5 Model 1 checkpoints from scratch
+
+if RUN_TRAINING:
+    run_pipeline(mode=MODE, stage="model1")
+else:
+    print("Using saved full-GPU Model 1 results from outputs/metrics/results.json (set RUN_TRAINING=True to retrain).")"""),
         ("md", "## 3. Inspect Model 1 Metrics, Loss Curves & Sample Transliterations"),
         ("code", """import pandas as pd
 from src.utils.io import load_json
@@ -207,20 +316,21 @@ for fig_name in [
 Fine-tunes **`UBC-NLP/MARBERTv2`** and **`FacebookAI/xlm-roberta-large`** separately for:
 - **Model 2A:** Token-level Language Identification (`AR`, `EN`, `OTHER`) — without & with Char-CNN fusion (Ablation 2)
 - **Model 2B:** Sentence-level 3-class Sentiment (`NEG`, `NEU`, `POS`) with class-balanced cross-entropy loss"""),
-        ("code", """import sys
-from pathlib import Path
+        ("code", _COLAB_AND_LOCAL_SETUP + """
+
 import pandas as pd
 from IPython.display import Image, display
-
-PROJECT_ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.run_pipeline import run_pipeline
 from src.utils.io import load_json
 
-MODE = "full"  # Set MODE = "smoke" for fast local CPU/MPS verification
-run_pipeline(mode=MODE, stage="model2")"""),
+MODE = "full"
+RUN_TRAINING = False  # Set True only if you want to re-fine-tune MARBERTv2 & XLM-RoBERTa-large on GPU
+
+if RUN_TRAINING:
+    run_pipeline(mode=MODE, stage="model2")
+else:
+    print("Using saved full-GPU Model 2 results from outputs/metrics/results.json (set RUN_TRAINING=True to retrain).")"""),
         ("md", "## Inspect Model 2 Metrics, Loss Curves, and Confusion Matrices"),
         ("code", """ledger = load_json(PROJECT_ROOT / "outputs/metrics/results.json")
 m2_keys = [k for k in ledger.get("models", {}) if k.startswith("model2_")]
@@ -258,21 +368,22 @@ for fig_name in [
 1. Trains **Model 3 (`JointMultitaskAnalyzer`)**: one shared pretrained encoder with simultaneous Token-LID and Sentence-Sentiment heads trained via balanced interleaved mini-batches.
 2. Compares Model 3 directly against Model 2's separately fine-tuned models.
 3. Executes **Ablation 1 (With vs. Without Franco/Transliteration Normalization)** and consolidates **Ablation 2 (With vs. Without Character-Level Features)**."""),
-        ("code", """import sys
-from pathlib import Path
+        ("code", _COLAB_AND_LOCAL_SETUP + """
+
 import pandas as pd
 from IPython.display import Image, display
-
-PROJECT_ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.run_pipeline import run_pipeline
 from src.utils.io import load_json
 
-MODE = "full"  # Set MODE = "smoke" for fast local CPU/MPS verification
-run_pipeline(mode=MODE, stage="model3")
-run_pipeline(mode=MODE, stage="ablations")"""),
+MODE = "full"
+RUN_TRAINING = False  # Set True only if you want to retrain Model 3 & rerun GPU ablations
+
+if RUN_TRAINING:
+    run_pipeline(mode=MODE, stage="model3")
+    run_pipeline(mode=MODE, stage="ablations")
+else:
+    print("Using saved full-GPU Model 3 & ablation results from outputs/metrics/results.json (set RUN_TRAINING=True to retrain).")"""),
         ("md", "## Head-to-Head Comparison (Model 3 vs. Model 2) & Ablation Results"),
         ("code", """ledger = load_json(PROJECT_ROOT / "outputs/metrics/results.json")
 
@@ -317,14 +428,10 @@ Covers:
 4. **Bonus 5.3c — 5-Annotator Team Dataset IAA:** Fleiss' $\\kappa$, Mean Pairwise Cohen's $\\kappa$, & Krippendorff's $\\alpha$ across all 5 teammates (`Omar`, `Malak`, `Yasser`, `Sayed`, `Ashraf`) using our real imported dataset in `data/self_annotated/`.
 5. **Bonus 5.2 — Documentation RAG Chatbot Demo** with visible retrieved chunks.
 6. Automatic synchronization of `docs/report.md` directly from `outputs/metrics/results.json`."""),
-        ("code", """import sys
-from pathlib import Path
+        ("code", _COLAB_AND_LOCAL_SETUP + """
+
 import pandas as pd
 from IPython.display import Image, Markdown, display
-
-PROJECT_ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.run_pipeline import run_pipeline
 from src.utils.io import load_json
@@ -332,7 +439,7 @@ from src.evaluation.iaa import compute_iaa_report
 from src.evaluation.report_sync import build_summary_tables, sync_report
 from src.rag.pipeline import DocumentationRAGPipeline
 
-# Compute 5-annotator IAA directly on our real team dataset in data/self_annotated/
+# Compute live 5-annotator IAA directly on our real team dataset in data/self_annotated/
 iaa_live = compute_iaa_report(self_annotated_dir=PROJECT_ROOT / "data/self_annotated")
 print(
     f"5-Annotator IAA ({iaa_live['num_annotators']} teammates, {iaa_live['num_shared_sentences']} overlap posts): "
@@ -340,10 +447,10 @@ print(
     f"Sentiment Fleiss' kappa = {iaa_live['sentiment_iaa']['fleiss_kappa']:.4f}"
 )
 
-# Re-run bonuses stage only if checkpoints are present locally; otherwise inspect live results.json
-if (PROJECT_ROOT / "checkpoints" / "model2_marbert_lid.pt").exists():
-    MODE = "full"
-    run_pipeline(mode=MODE, stage="bonuses")
+# Avoid slow checkpoint inference loops by default; set RUN_BONUSES=True to recompute 5.3a/5.3b live
+RUN_BONUSES = False
+if RUN_BONUSES and (PROJECT_ROOT / "checkpoints" / "model2_marbert_lid.pt").exists():
+    run_pipeline(mode="full", stage="bonuses")
 sync_report(PROJECT_ROOT / "outputs/metrics/results.json", PROJECT_ROOT / "docs/report.md")"""),
         ("md", "## 1. Synchronized Quantitative Tables (100% Exact Code Match)"),
         ("code", """ledger = load_json(PROJECT_ROOT / "outputs/metrics/results.json")

@@ -201,3 +201,74 @@ def test_notebooks_use_absolute_imports_and_no_placeholders():
         assert "(Optional) Import Your Team's 5-Annotator Google Sheet" not in raw
         nb = json.loads(raw)
         assert len(nb.get("cells", [])) > 0
+        if nb_path.name[:3] in ("01_", "02_", "03_", "04_", "05_"):
+            assert "arabic-english-codeswitching-analyzer.git" in raw
+            assert "NLP_CodeSwitching_Artifacts/checkpoints" in raw
+            assert (
+                "RUN_TRAINING = False" in raw
+                or "RECOMPUTE_EDA = False" in raw
+                or "RUN_BONUSES = False" in raw
+            )
+
+
+def test_inference_and_rag_avoid_mps_on_apple_silicon(monkeypatch):
+    import sys
+    import types
+    import torch
+    from src.app.inference import CheckpointInferenceEngine, resolve_inference_device
+    from src.rag.knowledge_base import load_dense_embedder, resolve_rag_embedder_device
+
+    # Simulate Apple Silicon Mac: MPS available, CUDA unavailable
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    if hasattr(torch.backends, "mps"):
+        monkeypatch.setattr(torch.backends.mps, "is_available", lambda: True)
+
+    assert resolve_inference_device() == torch.device("cpu")
+    assert resolve_rag_embedder_device() == "cpu"
+
+    engine = CheckpointInferenceEngine(PROJECT_ROOT)
+    assert engine.device == torch.device("cpu")
+
+    # Verify fp16 checkpoint models are explicitly cast to float32 on CPU in eval mode
+    half_layer = torch.nn.Linear(4, 3).half()
+    prepared = engine._prepare_model_for_inference(half_layer)
+    assert prepared.weight.dtype == torch.float32
+    assert prepared.weight.device == torch.device("cpu")
+    assert not prepared.training
+
+    # Verify load_dense_embedder routes SentenceTransformer to CPU float32 when MPS is active
+    captured = {}
+
+    class _DummyST:
+        def __init__(self, model_name, device=None):
+            captured["model_name"] = model_name
+            captured["device"] = device
+            self.dtype = "fp16"
+            self.is_eval = False
+
+        def float(self):
+            self.dtype = "fp32"
+            return self
+
+        def to(self, dev):
+            captured["to_device"] = dev
+            return self
+
+        def eval(self):
+            self.is_eval = True
+            return self
+
+    fake_mod = types.ModuleType("sentence_transformers")
+    fake_mod.SentenceTransformer = _DummyST
+    monkeypatch.setitem(sys.modules, "sentence_transformers", fake_mod)
+
+    emb = load_dense_embedder("dummy-model")
+    assert captured["device"] == "cpu"
+    assert captured["to_device"] == "cpu"
+    assert emb.dtype == "fp32"
+    assert emb.is_eval is True
+
+    # Simulate CUDA GPU host (Colab / Linux): must preserve CUDA acceleration
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    assert resolve_inference_device() == torch.device("cuda")
+    assert resolve_rag_embedder_device() == "cuda"

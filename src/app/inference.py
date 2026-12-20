@@ -28,24 +28,42 @@ from src.training.trainer_scratch import (
     predict_scratch_lid_tokens,
     predict_scratch_normalizer_single,
 )
-from src.utils.seed import get_device
+
+
+def resolve_inference_device() -> torch.device:
+    """Select safe inference device: CUDA GPU when available, otherwise CPU float32.
+
+    Explicitly avoids Apple Silicon MPS (`torch.backends.mps.is_available()`) during
+    interactive/Streamlit inference to prevent Metal `MPSNDArrayMatrixMultiplication`
+    assertion crashes, while keeping CUDA GPU acceleration intact on Colab/Linux.
+    """
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    return torch.device("cpu")
 
 
 class CheckpointInferenceEngine:
     """Loads real trained checkpoints from disk and runs live end-to-end inference."""
 
-    def __init__(self, project_root: str | Path) -> None:
+    def __init__(self, project_root: str | Path, device: Optional[torch.device] = None) -> None:
         self.project_root = Path(project_root)
         self.ckpt_dir = self.project_root / "checkpoints"
-        self.device = get_device(prefer_mps=True)
+        self.device = device if device is not None else resolve_inference_device()
         self._cache: Dict[str, Any] = {}
         self.normalizer = self._build_normalizer()
+
+    def _prepare_model_for_inference(self, model: torch.nn.Module) -> torch.nn.Module:
+        """Cast loaded checkpoints explicitly to float32 on `self.device` in eval mode."""
+        model = model.float().to(self.device)
+        model.eval()
+        return model
 
     def _build_normalizer(self) -> FrancoDialectNormalizer:
         norm_ckpt = self.ckpt_dir / "model1_scratch_norm.pt"
         neural_fn = None
         if norm_ckpt.exists():
             m, sv, tv = load_scratch_normalizer(norm_ckpt, self.device)
+            m = self._prepare_model_for_inference(m)
             self._cache["model1_norm"] = (m, sv, tv)
             neural_fn = lambda w: predict_scratch_normalizer_single(m, sv, tv, w, self.device, max_len=32)
         return FrancoDialectNormalizer(neural_transliterator=neural_fn, normalize_english_in_arabic=True)
@@ -92,25 +110,31 @@ class CheckpointInferenceEngine:
     def _get_loaded(self, model_key: str, info: Dict[str, Any]) -> Any:
         if model_key in self._cache:
             return self._cache[model_key]
-        # On 8GB unified-memory Apple MPS, evict previously cached heavy pretrained models before loading a new one
-        if self.device.type == "mps" and model_key != "model1":
+        # On memory-constrained non-CUDA hosts (e.g., 8GB Apple Silicon Mac), evict heavy models before loading another
+        if self.device.type != "cuda" and model_key != "model1":
             heavy_keys = [k for k in list(self._cache.keys()) if k not in ("model1", "model1_norm")]
             if len(heavy_keys) >= 1:
                 for hk in heavy_keys:
                     del self._cache[hk]
                 import gc
                 gc.collect()
-                torch.mps.empty_cache()
+                if self.device.type == "mps" and hasattr(torch, "mps"):
+                    torch.mps.empty_cache()
         if model_key == "model1":
             lid_m, wv, cv = load_scratch_lid(info["lid_ckpt"], self.device)
             sent_m, swv = load_scratch_sentiment(info["sent_ckpt"], self.device)
+            lid_m = self._prepare_model_for_inference(lid_m)
+            sent_m = self._prepare_model_for_inference(sent_m)
             loaded = {"lid": (lid_m, wv, cv), "sent": (sent_m, swv)}
         elif model_key in ("model2_marbert", "model2_xlmr"):
             lid_m, lid_tok, lid_cv = load_pretrained_lid(info["lid_ckpt"], self.device)
             sent_m, sent_tok, sent_cv = load_pretrained_sentiment(info["sent_ckpt"], self.device)
+            lid_m = self._prepare_model_for_inference(lid_m)
+            sent_m = self._prepare_model_for_inference(sent_m)
             loaded = {"lid": (lid_m, lid_tok, lid_cv), "sent": (sent_m, sent_tok, sent_cv)}
         elif model_key in ("model3_marbert", "model3_xlmr"):
             mt_m, mt_tok, mt_cv = load_multitask_model(info["mt_ckpt"], self.device)
+            mt_m = self._prepare_model_for_inference(mt_m)
             loaded = {"mt": (mt_m, mt_tok, mt_cv)}
         else:
             raise ValueError(f"Unknown model_key={model_key}")
@@ -161,7 +185,7 @@ class CheckpointInferenceEngine:
             sent_m, swv = loaded["sent"]
             s_ids = swv.encode_tokens(active_tokens or ["<UNK>"], max_len=int(sent_m.config["max_len"]) - 2)
             x = torch.tensor([s_ids], dtype=torch.long, device=self.device)
-            s_logits = sent_m(x)["logits"][0]
+            s_logits = sent_m(x)["logits"][0].float()
             sent_probs = torch.softmax(s_logits, dim=-1).cpu().tolist()
 
         elif model_key in ("model2_marbert", "model2_xlmr"):
@@ -180,7 +204,7 @@ class CheckpointInferenceEngine:
                 input_ids=enc["input_ids"].to(self.device),
                 attention_mask=enc["attention_mask"].to(self.device),
                 char_ids=char_tensor,
-            )["logits"][0]
+            )["logits"][0].float()
             lid_probs_all = torch.softmax(lid_logits, dim=-1).cpu().tolist()
             seen_w = set()
             for pos, wid in enumerate(word_ids):
@@ -201,7 +225,7 @@ class CheckpointInferenceEngine:
             s_logits = sent_m(
                 input_ids=s_enc["input_ids"].to(self.device),
                 attention_mask=s_enc["attention_mask"].to(self.device),
-            )["logits"][0]
+            )["logits"][0].float()
             sent_probs = torch.softmax(s_logits, dim=-1).cpu().tolist()
 
         elif model_key in ("model3_marbert", "model3_xlmr"):
@@ -215,7 +239,7 @@ class CheckpointInferenceEngine:
                 attention_mask=enc["attention_mask"].to(self.device),
                 task="both",
             )
-            lid_probs_all = torch.softmax(out["lid_logits"][0], dim=-1).cpu().tolist()
+            lid_probs_all = torch.softmax(out["lid_logits"][0].float(), dim=-1).cpu().tolist()
             seen_w = set()
             for pos, wid in enumerate(word_ids):
                 if wid is not None and wid not in seen_w and wid < len(raw_tokens):
@@ -229,7 +253,7 @@ class CheckpointInferenceEngine:
                         "confidence": round(float(pr[pid]), 4),
                         "script": detect_token_script(raw_tokens[wid]),
                     })
-            sent_probs = torch.softmax(out["sentiment_logits"][0], dim=-1).cpu().tolist()
+            sent_probs = torch.softmax(out["sentiment_logits"][0].float(), dim=-1).cpu().tolist()
 
         sent_pred_id = int(max(range(len(sent_probs)), key=lambda i: sent_probs[i]))
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
