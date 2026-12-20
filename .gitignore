@@ -1,0 +1,13 @@
+checkpoints/
+trained_artifacts_full/
+.github/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.zip
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.DS_Store

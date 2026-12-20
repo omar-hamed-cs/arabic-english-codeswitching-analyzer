@@ -1,0 +1,146 @@
+"""Tests for Bonus 5.2 (RAG), Bonus 5.3a (Zero-Shot), Bonus 5.3b (Robustness), and Bonus 5.3c (IAA)."""
+
+from __future__ import annotations
+
+import random
+from pathlib import Path
+
+from src.evaluation.error_analysis import analyze_lid_errors, analyze_sentiment_errors
+from src.evaluation.iaa import compute_iaa_report
+from src.evaluation.robustness import run_robustness_study, synthesize_code_switched_text
+from src.evaluation.zero_shot import evaluate_zero_shot_transfer
+from src.rag.pipeline import DocumentationRAGPipeline
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_iaa_computation_on_self_annotated_files():
+    report = compute_iaa_report(
+        PROJECT_ROOT / "data" / "self_annotated" / "annotator_a.jsonl",
+        PROJECT_ROOT / "data" / "self_annotated" / "annotator_b.jsonl",
+    )
+    assert report["num_shared_sentences"] == 90
+    assert 0.80 <= report["lid_iaa"]["cohen_kappa"] <= 1.0
+    assert 0.75 <= report["sentiment_iaa"]["cohen_kappa"] <= 1.0
+    assert 0.75 <= report["sentiment_iaa"]["krippendorff_alpha"] <= 1.0
+
+
+def test_robustness_synthetic_swapper():
+    rng = random.Random(42)
+    orig = "الفيلم ده جميل جدا والأكل ممتاز"
+    p0, r0 = synthesize_code_switched_text(orig, 0.0, rng)
+    p1, r1 = synthesize_code_switched_text(orig, 1.0, rng)
+    assert p0 == orig and r0 == 0.0
+    assert r1 > 0.3 and p1 != orig
+
+    recs = [{"text": orig, "label_id": 2}, {"text": "الخدمة سيئة جدا", "label_id": 0}]
+    res = run_robustness_study(recs, {"dummy": lambda txts: [2, 0]}, swap_ratios=(0.0, 0.5, 1.0))
+    assert len(res["models"]["dummy"]["curve"]) == 3
+
+
+def test_zero_shot_evaluator_and_error_analysis():
+    hin = [
+        {"tokens": ["Good", "vibe", "Bahi", "."], "label_ids": [1, 1, 0, 2], "raw_scripts": ["english", "english", "arabizi", "other_punct"], "switch_type": "intra_sentential"}
+    ]
+    zs = evaluate_zero_shot_transfer(hin, lambda recs: [[1, 1, 0, 2]], "dummy")
+    assert zs["metrics"]["macro_f1"] == 1.0
+
+    ea = analyze_lid_errors([{"tokens": ["el", "movie"], "gold_ids": [0, 1], "pred_ids": [0, 0], "raw_scripts": ["arabizi", "english"], "switch_type": "intra_sentential"}])
+    assert "intra_sentential" in ea["by_switch_sentence"]
+    assert "at_switch_point" in ea["by_switch_boundary"]
+    assert "arabizi" in ea["by_script"]
+
+    sea = analyze_sentiment_errors([{"text": "حلو", "dialect": "egypt", "gold_id": 2, "pred_id": 2, "confidence": 0.9}])
+    assert "egypt" in sea["by_dialect"]
+
+
+def test_rag_pipeline_retrieves_grounded_chunks():
+    rag = DocumentationRAGPipeline(PROJECT_ROOT, use_dense=False)
+    assert len(rag.chunks) > 10
+    ans = rag.answer("How does Model 1 avoid nn.Transformer and implement attention from scratch?", top_k=3)
+    assert len(ans["retrieved_chunks"]) == 3
+    assert "Grounded Answer" in ans["answer"]
+    assert any("architecture_guide" in ch["source_file"] or "report" in ch["source_file"] for ch in ans["retrieved_chunks"])
+
+
+def test_report_sync_handles_latex_backslashes(tmp_path):
+    from src.evaluation.report_sync import sync_report
+    metrics = PROJECT_ROOT / "outputs" / "metrics" / "results.json"
+    if metrics.exists():
+        dst = tmp_path / "report_copy.md"
+        dst.write_text((PROJECT_ROOT / "docs" / "report.md").read_text(encoding="utf-8"), encoding="utf-8")
+        sync_report(metrics, dst)
+        synced = dst.read_text(encoding="utf-8")
+        assert "Cohen's $\\kappa$" in synced
+        assert "Fleiss' $\\kappa$" in synced
+        assert "outputs/metrics/results.json" in synced
+
+
+def test_five_annotator_fleiss_kappa_and_google_sheet_importer(tmp_path):
+    import pandas as pd
+    from src.evaluation.iaa import fleiss_kappa, krippendorff_alpha_nominal_multi
+    from scripts.import_google_sheet_annotations import import_google_sheet_csv
+
+    # 1. Mathematical sanity check for Fleiss' kappa on 5 annotators
+    perfect = [["POS"] * 5, ["NEG"] * 5, ["NEU"] * 5]
+    assert abs(fleiss_kappa(perfect, ["NEG", "NEU", "POS"]) - 1.0) < 1e-6
+    assert abs(krippendorff_alpha_nominal_multi(perfect) - 1.0) < 1e-6
+
+    # 2. Wide 5-annotator Google Sheet CSV import + automatic 5-annotator IAA
+    wide_rows = [
+        {
+            "id": "g_001", "text": "el movie كانت gamda gedan", "normalized_text": "ال movie كانت جامدة جدا", "dialect": "egypt",
+            "ann1_lid": "AR EN AR AR AR", "ann1_sentiment": "POS",
+            "ann2_lid": "AR EN AR AR AR", "ann2_sentiment": "Positive",
+            "ann3_lid": "Franco English Arabic Arabizi Arabizi", "ann3_sentiment": "POS",
+            "ann4_lid": "AR EN AR AR AR", "ann4_sentiment": "POS",
+            "ann5_lid": "OTHER EN AR AR AR", "ann5_sentiment": "POS",
+        },
+        {
+            "id": "g_002", "text": "el delivery متأخر جدا", "normalized_text": "ال delivery متأخر جدا", "dialect": "egypt",
+            "ann1_lid": "AR EN AR AR", "ann1_sentiment": "NEG",
+            "ann2_lid": "AR EN AR AR", "ann2_sentiment": "Negative",
+            "ann3_lid": "AR EN AR AR", "ann3_sentiment": "NEG",
+            "ann4_lid": "AR EN AR AR", "ann4_sentiment": "NEU",
+            "ann5_lid": "AR EN AR AR", "ann5_sentiment": "NEG",
+        },
+        {
+            "id": "g_003", "text": "3ayez meeting bokra ?", "normalized_text": "عايز meeting بكرة ?", "dialect": "egypt",
+            "ann1_lid": "AR EN AR OTHER", "ann1_sentiment": "NEU",
+            "ann2_lid": "AR EN AR OTHER", "ann2_sentiment": "Neutral",
+            "ann3_lid": "AR EN AR OTHER", "ann3_sentiment": "NEU",
+            "ann4_lid": "AR EN AR OTHER", "ann4_sentiment": "NEU",
+            "ann5_lid": "AR EN AR OTHER", "ann5_sentiment": "NEU",
+        },
+    ]
+    wide_csv = tmp_path / "team_wide.csv"
+    pd.DataFrame(wide_rows).to_csv(wide_csv, index=False)
+
+    out_wide = tmp_path / "wide_out"
+    res = import_google_sheet_csv(wide_csv, out_dir=out_wide, replace_existing=True)
+    assert res["detected_format"] == "wide"
+    assert len(res["annotators_imported"]) == 5
+    assert res["warnings_count"] == 0
+    iaa = res["iaa_report"]
+    assert iaa["num_annotators"] == 5
+    assert len(iaa["lid_iaa"]["pairwise_cohen_kappa"]) == 10  # C(5, 2) = 10 pairs
+    assert iaa["lid_iaa"]["fleiss_kappa"] > 0.85
+    assert iaa["sentiment_iaa"]["fleiss_kappa"] > 0.70
+
+    # 3. Long / stacked 5-annotator Google Sheet CSV import with inline token/LABEL syntax
+    long_rows = []
+    for k in range(1, 6):
+        long_rows.append({
+            "id": "l_001", "annotator": f"member_{k}", "text": "el movie كانت gamda",
+            "lid_labels": "el/AR movie/EN كانت/AR gamda/AR", "sentiment": "POS",
+        })
+        long_rows.append({
+            "id": "l_002", "annotator": f"member_{k}", "text": "bad service جدا",
+            "lid_labels": "bad/EN service/EN جدا/AR", "sentiment": "NEG" if k <= 4 else "NEU",
+        })
+    long_csv = tmp_path / "team_long.csv"
+    pd.DataFrame(long_rows).to_csv(long_csv, index=False)
+    res_long = import_google_sheet_csv(long_csv, out_dir=tmp_path / "long_out", replace_existing=True)
+    assert res_long["detected_format"] == "long"
+    assert res_long["iaa_report"]["num_annotators"] == 5
+    assert res_long["iaa_report"]["lid_iaa"]["fleiss_kappa"] == 1.0

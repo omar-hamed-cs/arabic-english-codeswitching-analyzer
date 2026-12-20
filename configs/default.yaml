@@ -1,0 +1,253 @@
+# Master Configuration — Cross-Lingual Code-Switching Analyzer (Option 1)
+# Switch between fast local verification (mode: smoke) and full Colab/Kaggle GPU runs (mode: full).
+
+project:
+  name: "Cross-Lingual Code-Switching Analyzer"
+  seed: 42
+  lid_labels: ["AR", "EN", "OTHER"]
+  sentiment_labels: ["NEG", "NEU", "POS"]
+
+paths:
+  data_dir: "data"
+  self_annotated_dir: "data/self_annotated"
+  checkpoints_dir: "checkpoints"
+  outputs_dir: "outputs"
+  figures_dir: "outputs/figures"
+  metrics_file: "outputs/metrics/results.json"
+  feedback_file: "outputs/feedback_log.jsonl"
+  docs_dir: "docs"
+
+datasets:
+  lid_primary:
+    name: "HaifaCLG/Arabizi (Shehadi & Wintner, WANLP 2022)"
+    url: "https://raw.githubusercontent.com/HaifaCLG/Arabizi/master/words_annotated.csv"
+    train_ratio: 0.70
+    val_ratio: 0.15
+    test_ratio: 0.15
+  normalization_primary:
+    hf_id: "medievalo/arabizi-msa-transliteration"
+  normalization_egyptian_eval:
+    hf_id: "rabeeeehh/arabizi-kit-corpus"
+  sentiment_primary:
+    hf_id: "arbml/ArSarcasm_v2"
+    val_ratio: 0.15
+  sentiment_egyptian_extra:
+    hf_id: "ehab215/egyptian_sentiment_analysis_dataset"
+  zero_shot_lid:
+    hf_id: "HuggMachas/Lince_benchmark_lid_hineng_train_valid"
+
+models:
+  marbert: "UBC-NLP/MARBERTv2"
+  xlmr_large: "FacebookAI/xlm-roberta-large"
+
+# Full GPU training profile (Google Colab T4/L4/A100 or Kaggle P100/T4x2)
+full:
+  max_lid_samples: null
+  max_norm_samples: 25000
+  max_sent_samples: null
+  max_zero_shot_samples: null
+  run_xlmr_large: true
+  scratch_norm:
+    d_model: 256
+    num_heads: 4
+    num_encoder_layers: 3
+    num_decoder_layers: 3
+    d_ff: 512
+    dropout: 0.15
+    max_src_len: 96
+    max_tgt_len: 96
+    batch_size: 64
+    epochs: 15
+    lr: 5.0e-4
+    weight_decay: 0.01
+    patience: 4
+    label_smoothing: 0.05
+  scratch_lid:
+    d_model: 256
+    num_heads: 4
+    num_encoder_layers: 3
+    d_ff: 512
+    dropout: 0.2
+    max_len: 128
+    batch_size: 32
+    epochs: 20
+    lr: 5.0e-4
+    weight_decay: 0.01
+    patience: 5
+    char_dim: 64
+  pretrained:
+    max_len: 128
+    marbert_batch_size: 16
+    marbert_grad_accum: 2
+    marbert_lr: 3.0e-5
+    xlmr_batch_size: 8
+    xlmr_grad_accum: 4
+    xlmr_lr: 1.5e-5
+    epochs: 5
+    weight_decay: 0.01
+    warmup_ratio: 0.1
+    patience: 2
+    precision: "fp16"
+    fp16: true
+    char_dim: 64
+    freeze_embeddings: false
+    freeze_bottom_layers: 0
+    gradient_checkpointing: null
+  multitask:
+    max_len: 128
+    batch_size: 16
+    grad_accum: 2
+    lr: 2.5e-5
+    epochs: 5
+    weight_decay: 0.01
+    warmup_ratio: 0.1
+    patience: 2
+    lid_loss_weight: 1.0
+    sent_loss_weight: 1.0
+    precision: "fp16"
+    fp16: true
+    char_dim: 64
+    freeze_embeddings: false
+    freeze_bottom_layers: 0
+    gradient_checkpointing: null
+
+# Colab A100 (40GB / 80GB) optimized profile — native bf16 (no GradScaler overflow), larger batches, full datasets
+a100:
+  max_lid_samples: null
+  max_norm_samples: null
+  max_sent_samples: null
+  max_zero_shot_samples: null
+  run_xlmr_large: true
+  scratch_norm:
+    d_model: 256
+    num_heads: 4
+    num_encoder_layers: 4
+    num_decoder_layers: 4
+    d_ff: 1024
+    dropout: 0.15
+    max_src_len: 96
+    max_tgt_len: 96
+    batch_size: 128
+    epochs: 20
+    lr: 6.0e-4
+    weight_decay: 0.01
+    patience: 5
+    label_smoothing: 0.05
+    precision: "bf16"
+  scratch_lid:
+    d_model: 256
+    num_heads: 4
+    num_encoder_layers: 4
+    d_ff: 1024
+    dropout: 0.2
+    max_len: 128
+    batch_size: 64
+    epochs: 25
+    lr: 5.0e-4
+    weight_decay: 0.01
+    patience: 6
+    char_dim: 64
+    precision: "bf16"
+  pretrained:
+    max_len: 128
+    marbert_batch_size: 64
+    marbert_grad_accum: 1
+    marbert_lr: 3.0e-5
+    xlmr_batch_size: 32
+    xlmr_grad_accum: 1
+    xlmr_lr: 1.5e-5
+    epochs: 5
+    weight_decay: 0.01
+    warmup_ratio: 0.1
+    patience: 2
+    precision: "bf16"
+    fp16: false
+    char_dim: 64
+    freeze_embeddings: false
+    freeze_bottom_layers: 0
+    gradient_checkpointing: false
+  multitask:
+    max_len: 128
+    batch_size: 32
+    grad_accum: 1
+    lr: 2.5e-5
+    epochs: 5
+    weight_decay: 0.01
+    warmup_ratio: 0.1
+    patience: 2
+    lid_loss_weight: 1.0
+    sent_loss_weight: 1.0
+    precision: "bf16"
+    fp16: false
+    char_dim: 64
+    freeze_embeddings: false
+    freeze_bottom_layers: 0
+    gradient_checkpointing: false
+
+# Fast local smoke profile (Apple M1 8GB RAM / CPU — verifies full pipeline end-to-end in minutes)
+smoke:
+  max_lid_samples: 240
+  max_norm_samples: 400
+  max_sent_samples: 240
+  max_zero_shot_samples: 100
+  run_xlmr_large: false
+  pretrained_smoke_backbone: "UBC-NLP/MARBERTv2"
+  scratch_norm:
+    d_model: 64
+    num_heads: 4
+    num_encoder_layers: 2
+    num_decoder_layers: 2
+    d_ff: 128
+    dropout: 0.1
+    max_src_len: 48
+    max_tgt_len: 48
+    batch_size: 32
+    epochs: 3
+    lr: 1.0e-3
+    weight_decay: 0.01
+    patience: 2
+    label_smoothing: 0.05
+  scratch_lid:
+    d_model: 64
+    num_heads: 4
+    num_encoder_layers: 2
+    d_ff: 128
+    dropout: 0.15
+    max_len: 64
+    batch_size: 16
+    epochs: 3
+    lr: 1.0e-3
+    weight_decay: 0.01
+    patience: 2
+    char_dim: 32
+  pretrained:
+    max_len: 64
+    marbert_batch_size: 4
+    marbert_grad_accum: 2
+    marbert_lr: 5.0e-5
+    xlmr_batch_size: 4
+    xlmr_grad_accum: 2
+    xlmr_lr: 1.5e-5
+    epochs: 2
+    weight_decay: 0.01
+    warmup_ratio: 0.1
+    patience: 2
+    fp16: false
+    char_dim: 32
+    freeze_embeddings: true
+    freeze_bottom_layers: 10
+  multitask:
+    max_len: 64
+    batch_size: 4
+    grad_accum: 2
+    lr: 5.0e-5
+    epochs: 2
+    weight_decay: 0.01
+    warmup_ratio: 0.1
+    patience: 2
+    lid_loss_weight: 1.0
+    sent_loss_weight: 1.0
+    fp16: false
+    char_dim: 32
+    freeze_embeddings: true
+    freeze_bottom_layers: 10
