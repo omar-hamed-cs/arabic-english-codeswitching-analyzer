@@ -70,12 +70,16 @@ def test_vocab_roundtrip():
 
 def test_self_annotated_dataset_schema_compliance():
     recs = load_self_annotated_dataset(PROJECT_ROOT / "data" / "self_annotated" / "sample_gold.jsonl")
-    assert len(recs) == 90
+    assert len(recs) == 200
     sent_counts = {s: 0 for s in SENT_LABELS}
+    total_tokens = 0
     for r in recs:
         assert len(r["tokens"]) == len(r["lid_labels"]) > 0
+        total_tokens += len(r["tokens"])
         assert r["sentiment"] in SENT_LABELS
         sent_counts[r["sentiment"]] += 1
         for lbl in r["lid_labels"]:
             assert lbl in LID_LABELS
-    assert sent_counts == {"NEG": 30, "NEU": 30, "POS": 30}
+    assert total_tokens == 2203
+    assert all(sent_counts[s] > 0 for s in SENT_LABELS)
+    assert sum(sent_counts.values()) == 200

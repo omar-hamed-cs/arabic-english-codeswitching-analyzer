@@ -122,8 +122,16 @@ def _build_metrics_chunks(metrics_path: Path) -> List[DocChunk]:
             )
         iaa = bonuses.get("iaa", {})
         if iaa:
+            n_ann = iaa.get("num_annotators", "N/A")
+            n_shared = iaa.get("num_shared_sentences", "N/A")
             lines.append(
-                f"- Bonus 5.3c Self-Annotated IAA: LID Cohen's kappa={iaa.get('lid_iaa', {}).get('cohen_kappa')} (alpha={iaa.get('lid_iaa', {}).get('krippendorff_alpha')}), Sentiment Cohen's kappa={iaa.get('sentiment_iaa', {}).get('cohen_kappa')} (alpha={iaa.get('sentiment_iaa', {}).get('krippendorff_alpha')})."
+                f"- Bonus 5.3c Self-Annotated IAA ({n_ann} annotators, {n_shared} overlap sentences): "
+                f"LID Fleiss' kappa={iaa.get('lid_iaa', {}).get('fleiss_kappa')}, "
+                f"mean pairwise Cohen's kappa={iaa.get('lid_iaa', {}).get('cohen_kappa')}, "
+                f"Krippendorff's alpha={iaa.get('lid_iaa', {}).get('krippendorff_alpha')}; "
+                f"Sentiment Fleiss' kappa={iaa.get('sentiment_iaa', {}).get('fleiss_kappa')}, "
+                f"mean pairwise Cohen's kappa={iaa.get('sentiment_iaa', {}).get('cohen_kappa')}, "
+                f"Krippendorff's alpha={iaa.get('sentiment_iaa', {}).get('krippendorff_alpha')}."
             )
         chunks.append(DocChunk("results.json#bonuses", "outputs/metrics/results.json", "Live Bonus Experiments", "\n".join(lines)))
 

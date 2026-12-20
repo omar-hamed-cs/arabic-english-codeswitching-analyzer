@@ -41,6 +41,7 @@ def build_summary_tables(ledger: Dict[str, Any]) -> Dict[str, str]:
         ("model1_scratch_norm", "Model 1A (Scratch Enc-Dec Norm)"),
         ("model1_scratch_lid", "Model 1B (Scratch Enc LID)"),
         ("model1_scratch_lid_char", "Model 1B + Char-CNN (Ablation 2)"),
+        ("model1_scratch_lid_char_bilstm", "Model 1B + Char-BiLSTM (Ablation 2)"),
         ("model1_scratch_sent", "Model 1C (Scratch Enc Sentiment)"),
         ("model2_marbert_lid", "Model 2A (MARBERTv2 LID)"),
         ("model2_marbert_lid_char", "Model 2A + Char-CNN (Ablation 2)"),

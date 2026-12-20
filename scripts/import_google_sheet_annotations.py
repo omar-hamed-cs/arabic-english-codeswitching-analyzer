@@ -454,11 +454,36 @@ def import_google_sheet_csv(
     }
 
 
+def merge_iaa_into_results(
+    metrics_path: str | Path,
+    iaa_report: Dict[str, Any],
+    total_gold_sentences: int,
+    total_gold_tokens: int,
+) -> Path:
+    """Safely merge recomputed multi-annotator IAA into `results.json` without wiping GPU metrics."""
+    from datetime import datetime, timezone
+    from src.utils.io import load_json, save_json
+
+    mp = Path(metrics_path)
+    ledger = load_json(mp)
+    ledger.setdefault("metadata", {})
+    ledger["metadata"]["last_updated_utc"] = datetime.now(timezone.utc).isoformat()
+    ledger["metadata"]["iaa_updated_utc"] = ledger["metadata"]["last_updated_utc"]
+    # Strictly preserve existing run_mode (e.g., "full") and all model/ablation/bonus keys
+    ledger.setdefault("eda", {})
+    ledger["eda"]["self_annotated_count"] = int(total_gold_sentences)
+    ledger["eda"]["self_annotated_tokens"] = int(total_gold_tokens)
+    ledger.setdefault("bonuses", {})
+    ledger["bonuses"]["iaa"] = iaa_report
+    return save_json(ledger, mp)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Import team Excel (.xlsx) or CSV annotations into data/self_annotated/ and compute 5-annotator Fleiss' kappa")
     parser.add_argument("--input", "--xlsx", "--csv", dest="input_path", required=True, help="Path to multi-tab .xlsx or .csv annotation file")
     parser.add_argument("--out-dir", default="data/self_annotated", help="Destination directory for JSONL/CSV files")
     parser.add_argument("--replace-existing", action="store_true", help="Remove existing annotator_*.jsonl and template files before writing")
+    parser.add_argument("--merge-metrics", default=None, help="Optional path to outputs/metrics/results.json to merge recomputed IAA non-destructively")
     parser.add_argument("--dry-run", action="store_true", help="Validate without writing files")
     args = parser.parse_args()
 
@@ -468,6 +493,14 @@ def main() -> None:
         replace_existing=args.replace_existing,
         dry_run=args.dry_run,
     )
+    if args.merge_metrics and not args.dry_run and summary.get("iaa_report") is not None:
+        merged_path = merge_iaa_into_results(
+            metrics_path=args.merge_metrics,
+            iaa_report=summary["iaa_report"],
+            total_gold_sentences=summary["total_gold_sentences"],
+            total_gold_tokens=summary["total_gold_tokens"],
+        )
+        summary["merged_metrics_path"] = str(merged_path)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 

@@ -9,6 +9,7 @@ huggingface-hub>=0.25.0
 # Scientific Computing & ML
 numpy>=1.26.0
 pandas>=2.2.0
+openpyxl>=3.1.0
 scikit-learn>=1.5.0
 scipy>=1.13.0
 pyyaml>=6.0.1

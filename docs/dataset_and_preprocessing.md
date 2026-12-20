@@ -21,9 +21,9 @@ All public datasets were verified live on GitHub / Hugging Face Parquet (avoidin
 4. **Zero-Shot Transfer Benchmark (Bonus 5.3a) — LinCE Hindi–English (`HuggMachas/Lince_benchmark_lid_hineng_train_valid`):**
    - **Size:** 744 dev sentences (official LinCE parquet mirror) containing Romanized Hindi (`lang2`), English (`lang1`), and `other/ne/mixed/fw`.
 
-5. **Self-Annotated Evaluation Sample (Section 2 & Bonus 5.3c):**
-   - **Location:** `data/self_annotated/sample_gold.jsonl` (90 balanced sentences: 30 `POS`, 30 `NEG`, 30 `NEU`; 704 tokens).
-   - Strictly follows `docs/annotation_guidelines.md` across LID, Script Normalization, and Sentiment.
+5. **Self-Annotated Team Dataset (Section 2 & Bonus 5.3c):**
+   - **Location:** `data/self_annotated/sample_gold.jsonl` (**200** real Egyptian social-media utterances, **2,203** tokens: `116 NEU`, `43 NEG`, `41 POS`; sourced from Egyptian Arabizi reviews, YouTube Arabic–English CS transcripts, and Reddit `r/CAIRO` & `r/Egypt`).
+   - Annotated by all 5 teammates (`Omar`, `Malak`, `Yasser`, `Sayed`, `Ashraf`) across 40 shared overlap posts (427 tokens) + 32 unique posts per teammate (`team_annotation_sheet.xlsx`), with LID pre-annotated & human-verified and Sentiment independently annotated blind following `docs/annotation_guidelines.md`.
 
 ---
 

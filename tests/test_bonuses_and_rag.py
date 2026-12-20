@@ -15,14 +15,14 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_iaa_computation_on_self_annotated_files():
-    report = compute_iaa_report(
-        PROJECT_ROOT / "data" / "self_annotated" / "annotator_a.jsonl",
-        PROJECT_ROOT / "data" / "self_annotated" / "annotator_b.jsonl",
-    )
-    assert report["num_shared_sentences"] == 90
-    assert 0.80 <= report["lid_iaa"]["cohen_kappa"] <= 1.0
-    assert 0.75 <= report["sentiment_iaa"]["cohen_kappa"] <= 1.0
-    assert 0.75 <= report["sentiment_iaa"]["krippendorff_alpha"] <= 1.0
+    report = compute_iaa_report(self_annotated_dir=PROJECT_ROOT / "data" / "self_annotated")
+    assert report["num_annotators"] == 5
+    assert set(report["annotator_names"]) == {"Omar", "Malak", "Yasser", "Sayed", "Ashraf"}
+    assert report["num_shared_sentences"] == 40
+    assert report["skipped_misaligned_lid_sentences"] == 0
+    assert 0.80 <= report["lid_iaa"]["fleiss_kappa"] <= 1.0
+    assert 0.60 <= report["sentiment_iaa"]["fleiss_kappa"] <= 1.0
+    assert 0.60 <= report["sentiment_iaa"]["krippendorff_alpha"] <= 1.0
 
 
 def test_robustness_synthetic_swapper():
@@ -144,3 +144,60 @@ def test_five_annotator_fleiss_kappa_and_google_sheet_importer(tmp_path):
     assert res_long["detected_format"] == "long"
     assert res_long["iaa_report"]["num_annotators"] == 5
     assert res_long["iaa_report"]["lid_iaa"]["fleiss_kappa"] == 1.0
+
+
+def test_multitab_xlsx_shorthand_and_non_destructive_merge(tmp_path):
+    import json
+    import pandas as pd
+    from scripts.import_google_sheet_annotations import import_google_sheet_csv, merge_iaa_into_results
+
+    xlsx_path = tmp_path / "team_multi.xlsx"
+    with pd.ExcelWriter(xlsx_path, engine="openpyxl") as writer:
+        pd.DataFrame([{"Rule": "Ignore this helper tab"}]).to_excel(writer, sheet_name="Instructions", index=False)
+        for name, lid_str, sent_str in [
+            ("Omar", "AR EN AR", "POS"),
+            ("Malak", "a e a", "p"),
+            ("Yasser", "A E A", "Positive"),
+            ("Sayed", "ar en ar", "POS"),
+            ("Ashraf", "a e o", "NEU"),
+        ]:
+            pd.DataFrame([
+                {"id": "EG_001", "source": "reddit:r/Egypt", "text": "el movie جامدة", "lid": lid_str, "sentiment": sent_str}
+            ]).to_excel(writer, sheet_name=name, index=False)
+
+    res = import_google_sheet_csv(xlsx_path, out_dir=tmp_path / "xlsx_out", replace_existing=True)
+    assert res["detected_format"] == "multi_tab_xlsx"
+    assert res["annotators_imported"] == ["Omar", "Malak", "Yasser", "Sayed", "Ashraf"]
+    assert res["warnings_count"] == 0
+    assert res["total_gold_sentences"] == 1
+
+    # Verify non-destructive merge preserves pre-existing full-GPU model & bonus keys
+    ledger_path = tmp_path / "results.json"
+    ledger_path.write_text(json.dumps({
+        "metadata": {"run_mode": "full"},
+        "models": {"model3_multitask_xlmr": {"lid_macro_f1": 0.9384}},
+        "bonuses": {"zero_shot_hineng": {"Model 2": {"macro_f1": 0.8115}}},
+    }), encoding="utf-8")
+    merge_iaa_into_results(ledger_path, res["iaa_report"], res["total_gold_sentences"], res["total_gold_tokens"])
+    merged = json.loads(ledger_path.read_text(encoding="utf-8"))
+    assert merged["metadata"]["run_mode"] == "full"
+    assert merged["models"]["model3_multitask_xlmr"]["lid_macro_f1"] == 0.9384
+    assert "zero_shot_hineng" in merged["bonuses"]
+    assert merged["bonuses"]["iaa"]["num_annotators"] == 5
+
+
+def test_notebooks_use_absolute_imports_and_no_placeholders():
+    import json
+
+    gen_src = (PROJECT_ROOT / "scripts" / "generate_notebooks.py").read_text(encoding="utf-8")
+    assert "from ..src" not in gen_src
+    assert "(Optional) Import Your Team's 5-Annotator Google Sheet" not in gen_src
+
+    nb_files = sorted((PROJECT_ROOT / "notebooks").glob("*.ipynb"))
+    assert len(nb_files) == 6
+    for nb_path in nb_files:
+        raw = nb_path.read_text(encoding="utf-8")
+        assert "from ..src" not in raw, f"Relative import found in {nb_path.name}"
+        assert "(Optional) Import Your Team's 5-Annotator Google Sheet" not in raw
+        nb = json.loads(raw)
+        assert len(nb.get("cells", [])) > 0

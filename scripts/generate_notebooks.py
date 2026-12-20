@@ -34,9 +34,10 @@ def build_all_notebooks() -> None:
     nb01 = _make_nb([
         ("md", """# Notebook 01 — Exploratory Data Analysis, Preprocessing & Tokenization Analysis
 **Project:** Cross-Lingual Code-Switching Analyzer (Arabic Script + Franco/Arabizi + Egyptian Dialect + English)
+**University:** Alexandria National University — Final Project: Natural Language Processing (Option 1)
 
 This notebook covers:
-1. Loading & auditing all verified public datasets (`HaifaCLG/Arabizi` LID, `medievalo/arabizi-msa-transliteration` & `rabeeeehh/arabizi-kit-corpus` Normalization, `arbml/ArSarcasm_v2` Sentiment, `LinCE` Hindi–English Zero-Shot) plus our 90-utterance Self-Annotated Sample.
+1. Loading & auditing all verified public datasets (`HaifaCLG/Arabizi` LID, `medievalo/arabizi-msa-transliteration` & `rabeeeehh/arabizi-kit-corpus` Normalization, `arbml/ArSarcasm_v2` Sentiment, `LinCE` Hindi–English Zero-Shot) plus our 200-utterance 5-annotator Egyptian team dataset (`data/self_annotated/sample_gold.jsonl`).
 2. Detecting missing values, duplicates, malformed rows, sequence length distributions, class imbalance, and dialect skew.
 3. Language-aware preprocessing preserving Franco digits (`2, 3, 5, 6, 7, 8, 9`) and punctuation.
 4. Explicit tokenizer splitting & subword fertility analysis comparing **`UBC-NLP/MARBERTv2`** vs. **`FacebookAI/xlm-roberta-large`** on Arabic script vs. Franco/Arabizi vs. English."""),
@@ -46,7 +47,8 @@ import pandas as pd
 from IPython.display import Image, display
 
 PROJECT_ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-sys.path.insert(0, str(PROJECT_ROOT))
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.utils.seed import set_seed, get_hardware_summary
 from src.utils.config import load_config, ensure_dirs
@@ -61,7 +63,7 @@ from src.data.preprocessing import clean_social_text, tokenize_social_text, dete
 from src.data.normalizer import FrancoDialectNormalizer
 from src.evaluation.tokenizer_analysis import inspect_tokenizer_splitting
 
-MODE = "smoke"  # Switch to "full" on Colab/Kaggle GPU
+MODE = "full"  # Set to "smoke" for quick local CPU/MPS verification
 cfg = load_config(mode=MODE)
 ensure_dirs(cfg)
 set_seed(cfg["project"]["seed"])
@@ -87,7 +89,7 @@ for k, v in sent_eda.items():
 
 print("\\n=== Zero-Shot LinCE Hin-Eng EDA ===")
 print(" ", hineng_eda)
-print(f"\\n=== Self-Annotated Sample: {len(self_recs)} sentences ({sum(len(r['tokens']) for r in self_recs)} tokens) ===")"""),
+print(f"\\n=== Team Self-Annotated Dataset: {len(self_recs)} sentences ({sum(len(r['tokens']) for r in self_recs)} tokens) ===")"""),
         ("md", "## 2. Language-Aware Preprocessing Verification (Preserving Franco Digits & Punctuation)"),
         ("code", """examples = [
     "el movie كانت gamda gedan",
@@ -111,7 +113,7 @@ for ex in examples:
     })
 pd.set_option("display.max_colwidth", 120)
 display(pd.DataFrame(rows))"""),
-        ("md", "## 3. Pretrained Tokenizer Comparison: `UBC-NLP/MARBERTv2` vs. `FacebookAI/xlm-roberta-large`\nNotice how **MARBERTv2** keeps Arabic-script words almost intact (fertility ~1.0–1.2) while aggressively splitting Romanized Franco words (`3ayez`, `gamda`, `gedan`) into short subwords, whereas **XLM-RoBERTa-large** handles English and Latin subwords smoothly while splitting Arabic dialect morphology slightly more."),
+        ("md", "## 3. Pretrained Tokenizer Comparison: `UBC-NLP/MARBERTv2` vs. `FacebookAI/xlm-roberta-large`\nNotice how **MARBERTv2** keeps Arabic-script words almost intact (fertility ~1.1) while aggressively splitting Romanized Franco words (`3ayez`, `gamda`, `gedan`) into short subwords, whereas **XLM-RoBERTa-large** handles English and Latin subwords smoothly while splitting Arabic dialect morphology slightly more."),
         ("code", """fig_path = PROJECT_ROOT / "outputs/figures/tokenizer_fertility.png"
 tok_report = inspect_tokenizer_splitting(
     tokenizer_names=("UBC-NLP/MARBERTv2", "FacebookAI/xlm-roberta-large"),
@@ -125,8 +127,10 @@ for name, splits in tok_report["sentence_examples"].items():
         print(f"  Input : {sent}")
         print(f"  Pieces ({len(pieces)}): {pieces}")
 
-if fig_path.exists():
-    display(Image(filename=str(fig_path)))"""),
+for fig_name in ["eda_distributions.png", "tokenizer_fertility.png"]:
+    fp = PROJECT_ROOT / "outputs/figures" / fig_name
+    if fp.exists():
+        display(Image(filename=str(fp)))"""),
     ])
     nbf.write(nb01, NB_DIR / "01_eda_and_preprocessing.ipynb")
 
@@ -145,7 +149,8 @@ from pathlib import Path
 from IPython.display import Image, display
 
 PROJECT_ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-sys.path.insert(0, str(PROJECT_ROOT))
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 # 1. Automated AST Prohibition Audit
 src_path = PROJECT_ROOT / "src/models/scratch_transformer.py"
@@ -158,11 +163,11 @@ print("AST Compliance Audit PASSED — zero prohibited PyTorch Transformer modul
         ("md", "## 2. Train Model 1A (Seq2Seq Normalization), Model 1B (LID + Char Ablations), and Model 1C (Sentiment)"),
         ("code", """from scripts.run_pipeline import run_pipeline
 
-MODE = "smoke"  # Switch to "full" on Colab/Kaggle GPU for full-scale training
+MODE = "full"  # Set to "smoke" for fast local CPU/MPS verification
 run_pipeline(mode=MODE, stage="model1")"""),
         ("md", "## 3. Inspect Model 1 Metrics, Loss Curves & Sample Transliterations"),
-        ("code", """from src.utils.io import load_json
-import pandas as pd
+        ("code", """import pandas as pd
+from src.utils.io import load_json
 
 ledger = load_json(PROJECT_ROOT / "outputs/metrics/results.json")
 m1_keys = [k for k in ledger.get("models", {}) if k.startswith("model1_")]
@@ -181,7 +186,13 @@ display(pd.DataFrame(rows))
 print("\\nSample Model 1A Seq2Seq Normalization Predictions:")
 display(pd.DataFrame(ledger["models"]["model1_scratch_norm"].get("sample_predictions", [])))
 
-for fig_name in ["loss_model1_norm.png", "loss_model1_lid.png", "loss_model1_lid_char_cnn.png"]:
+for fig_name in [
+    "loss_model1_norm.png",
+    "loss_model1_lid.png",
+    "loss_model1_lid_char_cnn.png",
+    "loss_model1_lid_char_bilstm.png",
+    "loss_model1_sent.png",
+]:
     fp = PROJECT_ROOT / "outputs/figures" / fig_name
     if fp.exists():
         display(Image(filename=str(fp)))"""),
@@ -193,7 +204,7 @@ for fig_name in ["loss_model1_norm.png", "loss_model1_lid.png", "loss_model1_lid
     # ------------------------------------------------------------------
     nb03 = _make_nb([
         ("md", """# Notebook 03 — Model 2: Fine-Tuned Multilingual Encoders (Separate Models)
-Fine-tunes **`UBC-NLP/MARBERTv2`** and (in `full` GPU mode) **`FacebookAI/xlm-roberta-large`** separately for:
+Fine-tunes **`UBC-NLP/MARBERTv2`** and **`FacebookAI/xlm-roberta-large`** separately for:
 - **Model 2A:** Token-level Language Identification (`AR`, `EN`, `OTHER`) — without & with Char-CNN fusion (Ablation 2)
 - **Model 2B:** Sentence-level 3-class Sentiment (`NEG`, `NEU`, `POS`) with class-balanced cross-entropy loss"""),
         ("code", """import sys
@@ -202,12 +213,13 @@ import pandas as pd
 from IPython.display import Image, display
 
 PROJECT_ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-sys.path.insert(0, str(PROJECT_ROOT))
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.run_pipeline import run_pipeline
 from src.utils.io import load_json
 
-MODE = "smoke"  # Set MODE = "full" on Google Colab / Kaggle GPU to train both MARBERTv2 and XLM-RoBERTa-large!
+MODE = "full"  # Set MODE = "smoke" for fast local CPU/MPS verification
 run_pipeline(mode=MODE, stage="model2")"""),
         ("md", "## Inspect Model 2 Metrics, Loss Curves, and Confusion Matrices"),
         ("code", """ledger = load_json(PROJECT_ROOT / "outputs/metrics/results.json")
@@ -223,7 +235,15 @@ rows = [{
 } for k in m2_keys]
 display(pd.DataFrame(rows))
 
-for fig_name in ["loss_model2_marbert_lid.png", "loss_model2_marbert_sent.png", "cm_model2_marbert_lid.png", "cm_model2_marbert_sent.png"]:
+for fig_name in [
+    "loss_model2_marbert_lid.png",
+    "loss_model2_marbert_lid_char_cnn.png",
+    "loss_model2_marbert_sent.png",
+    "loss_model2_xlmr_lid.png",
+    "loss_model2_xlmr_sent.png",
+    "cm_model2_marbert_lid.png",
+    "cm_model2_marbert_sent.png",
+]:
     fp = PROJECT_ROOT / "outputs/figures" / fig_name
     if fp.exists():
         display(Image(filename=str(fp)))"""),
@@ -244,12 +264,13 @@ import pandas as pd
 from IPython.display import Image, display
 
 PROJECT_ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-sys.path.insert(0, str(PROJECT_ROOT))
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.run_pipeline import run_pipeline
 from src.utils.io import load_json
 
-MODE = "smoke"  # Switch to "full" on Colab/Kaggle GPU
+MODE = "full"  # Set MODE = "smoke" for fast local CPU/MPS verification
 run_pipeline(mode=MODE, stage="model3")
 run_pipeline(mode=MODE, stage="ablations")"""),
         ("md", "## Head-to-Head Comparison (Model 3 vs. Model 2) & Ablation Results"),
@@ -272,9 +293,15 @@ display(pd.DataFrame.from_dict(ledger.get("ablation_normalization", {}), orient=
 print("\\n=== Ablation 2: With vs. Without Character-Level Features ===")
 display(pd.DataFrame.from_dict(ledger.get("ablation_char_features", {}), orient="index"))
 
-fp = PROJECT_ROOT / "outputs/figures/loss_model3_multitask_marbert.png"
-if fp.exists():
-    display(Image(filename=str(fp)))"""),
+for fig_name in [
+    "loss_model3_multitask_marbert.png",
+    "loss_model3_multitask_xlmr.png",
+    "cm_model3_lid.png",
+    "cm_model3_sent.png",
+]:
+    fp = PROJECT_ROOT / "outputs/figures" / fig_name
+    if fp.exists():
+        display(Image(filename=str(fp)))"""),
     ])
     nbf.write(nb04, NB_DIR / "04_model3_multitask_and_ablations.ipynb")
 
@@ -286,8 +313,8 @@ if fp.exists():
 Covers:
 1. Mandatory Error Analysis sliced by **(a) Switch Point**, **(b) Script**, and **(c) Dialect**, plus qualitative correct & incorrect predictions.
 2. **Bonus 5.3a — Zero-Shot Transfer:** Arabic–English LID models evaluated zero-shot on unseen **LinCE Hindi–English (`lid_hineng`)**.
-3. **Bonus 5.3b — Robustness Study:** Synthetic controlled word-swapping ratios `0.0 → 1.0` degradation curves.
-4. **Bonus 5.3c — Self-Annotated Dataset IAA:** Cohen's $\\kappa$ & Krippendorff's $\\alpha$.
+3. **Bonus 5.3b — Robustness Study:** Controlled Arabic→English word-swapping ratios `0.0 → 1.0` degradation curves.
+4. **Bonus 5.3c — 5-Annotator Team Dataset IAA:** Fleiss' $\\kappa$, Mean Pairwise Cohen's $\\kappa$, & Krippendorff's $\\alpha$ across all 5 teammates (`Omar`, `Malak`, `Yasser`, `Sayed`, `Ashraf`) using our real imported dataset in `data/self_annotated/`.
 5. **Bonus 5.2 — Documentation RAG Chatbot Demo** with visible retrieved chunks.
 6. Automatic synchronization of `docs/report.md` directly from `outputs/metrics/results.json`."""),
         ("code", """import sys
@@ -296,15 +323,27 @@ import pandas as pd
 from IPython.display import Image, Markdown, display
 
 PROJECT_ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-sys.path.insert(0, str(PROJECT_ROOT))
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.run_pipeline import run_pipeline
 from src.utils.io import load_json
+from src.evaluation.iaa import compute_iaa_report
 from src.evaluation.report_sync import build_summary_tables, sync_report
 from src.rag.pipeline import DocumentationRAGPipeline
 
-MODE = "smoke"  # Switch to "full" on Colab/Kaggle GPU
-run_pipeline(mode=MODE, stage="bonuses")
+# Compute 5-annotator IAA directly on our real team dataset in data/self_annotated/
+iaa_live = compute_iaa_report(self_annotated_dir=PROJECT_ROOT / "data/self_annotated")
+print(
+    f"5-Annotator IAA ({iaa_live['num_annotators']} teammates, {iaa_live['num_shared_sentences']} overlap posts): "
+    f"LID Fleiss' kappa = {iaa_live['lid_iaa']['fleiss_kappa']:.4f} | "
+    f"Sentiment Fleiss' kappa = {iaa_live['sentiment_iaa']['fleiss_kappa']:.4f}"
+)
+
+# Re-run bonuses stage only if checkpoints are present locally; otherwise inspect live results.json
+if (PROJECT_ROOT / "checkpoints" / "model2_marbert_lid.pt").exists():
+    MODE = "full"
+    run_pipeline(mode=MODE, stage="bonuses")
 sync_report(PROJECT_ROOT / "outputs/metrics/results.json", PROJECT_ROOT / "docs/report.md")"""),
         ("md", "## 1. Synchronized Quantitative Tables (100% Exact Code Match)"),
         ("code", """ledger = load_json(PROJECT_ROOT / "outputs/metrics/results.json")
@@ -339,19 +378,20 @@ for q in [
     nbf.write(nb05, NB_DIR / "05_evaluation_and_bonuses.ipynb")
 
     # ------------------------------------------------------------------
-    # Notebook 06: Disconnect-Proof Colab A100 / T4 GPU Launcher with Per-Stage Drive Sync
+    # Notebook 06: Disconnect-Proof Colab A100 / L4 / T4 GPU Launcher with Per-Stage Drive Sync
     # ------------------------------------------------------------------
     nb06 = _make_nb([
-        ("md", """# Disconnect-Proof Colab A100 / GPU Full Training Launcher (Per-Stage Drive Sync)
-Run this notebook on **Google Colab A100 (40GB / 80GB)** (or T4 / L4 / Kaggle P100) to train the complete project:
+        ("md", """# Disconnect-Proof Colab GPU Full Training Launcher (Per-Stage Drive Sync)
+Run this notebook on **Google Colab A100 (40GB / 80GB)**, **L4 (24GB)**, or **T4 / Kaggle P100 (16GB)** to train the complete project:
 - **Model 1** (From-Scratch Transformer Encoder–Decoder Normalizer + Encoder LID + Char-CNN/BiLSTM + Sentiment)
 - **Model 2** (`UBC-NLP/MARBERTv2` **AND** `FacebookAI/xlm-roberta-large` separate models)
 - **Model 3** (Joint Multitask `MARBERTv2` & `xlm-roberta-large`)
-- **Ablations 1 & 2** + **Bonuses 5.3a (Zero-Shot), 5.3b (Robustness), 5.3c (5-Annotator Fleiss' $\\kappa$ IAA)** + **Auto-Synced Report**
+- **Ablations 1 & 2** + **Bonuses 5.3a (Zero-Shot), 5.3b (Robustness), 5.3c (5-Annotator Fleiss' $\\kappa$ IAA on our real team dataset in `data/self_annotated/`)** + **Auto-Synced Report**
 
 ### Built-In Safety & Speed Features
-1. **A100 `bf16` Profile (`MODE = "a100"`):** Automatically detected on A100 GPUs — uses native `torch.bfloat16` (zero FP16 GradScaler overflow on `xlm-roberta-large` and Model 1), TF32 TensorCores, and larger batch sizes (`64` MARBERT / `32` XLM-R-large / `128` Scratch Seq2Seq). Falls back to `MODE = "full"` (`fp16`) on T4/P100.
-2. **Per-Stage Google Drive Sync & Auto-Resume:** After **every single stage** (`eda`, `model1`, `model2`, `model3`, `ablations`, `bonuses`, `report`), `checkpoints/`, `outputs/`, and `docs/report.md` are synced immediately to Google Drive (`MyDrive/NLP_CodeSwitching_Artifacts`). If Colab disconnects mid-run, just re-run from the top — completed stages are automatically restored and skipped!"""),
+1. **Hardware-Aware Precision (`MODE = "a100"` vs. `"full"`):** Automatically selects native `torch.bfloat16` on A100 GPUs (30GB+ VRAM) and `fp16` with gradient checkpointing on L4/T4/P100 GPUs.
+2. **Per-Stage Google Drive Sync & Auto-Resume:** After **every single stage** (`eda`, `model1`, `model2`, `model3`, `ablations`, `bonuses`, `report`), `checkpoints/`, `outputs/`, and `docs/report.md` are synced immediately to Google Drive (`MyDrive/NLP_CodeSwitching_Artifacts`).
+3. **Real 5-Teammate Dataset Pre-Loaded:** Uses the imported 200-utterance, 5-annotator (`Omar`, `Malak`, `Yasser`, `Sayed`, `Ashraf`) dataset directly from `data/self_annotated/` by default."""),
         ("code", """# 1. Verify GPU Hardware & Auto-Select Optimal Profile ("a100" bf16 vs "full" fp16)
 !nvidia-smi
 import torch
@@ -366,7 +406,6 @@ if torch.cuda.is_available():
 else:
     MODE = "smoke"
 
-# Override manually if desired: "a100" (bf16, 40GB/80GB), "full" (fp16, 15GB T4/P100), or "smoke"
 print(f"\\n>>> Selected Training Profile: MODE = '{MODE}'")"""),
         ("code", """# 2. Mount Google Drive, Set Up Fast Local Working Copy & Per-Stage Sync Helpers
 import json
@@ -377,25 +416,23 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 IN_COLAB = "google.colab" in str(get_ipython()) if "get_ipython" in globals() else False
+REPO_URL = "https://github.com/omar-hamed-cs/arabic-english-codeswitching-analyzer.git"
 
 if IN_COLAB:
     from google.colab import drive
     drive.mount("/content/drive", force_remount=False)
 
-    # Persistent Drive folder where checkpoints/ and outputs/ are synced AFTER EVERY STAGE
     DRIVE_BACKUP_DIR = Path("/content/drive/MyDrive/NLP_CodeSwitching_Artifacts")
     DRIVE_BACKUP_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Locate your uploaded project folder (either unzipped in /content/ or stored in Drive)
     DRIVE_PROJECT_DIR = Path("/content/drive/MyDrive/NLP project")
-    LOCAL_PROJECT_DIR = Path("/content/NLP_project")
+    LOCAL_PROJECT_DIR = Path("/content/arabic-english-codeswitching-analyzer")
 
     if LOCAL_PROJECT_DIR.exists():
         PROJECT_DIR = LOCAL_PROJECT_DIR
-    elif Path("/content/NLP project").exists():
-        PROJECT_DIR = Path("/content/NLP project")
+    elif Path("/content/NLP_project").exists():
+        PROJECT_DIR = Path("/content/NLP_project")
     elif DRIVE_PROJECT_DIR.exists():
-        # Copy source code to fast local /content SSD for faster I/O while syncing artifacts back to Drive
         print(f"Copying project code from {DRIVE_PROJECT_DIR} to fast local SSD {LOCAL_PROJECT_DIR}...")
         shutil.copytree(
             DRIVE_PROJECT_DIR,
@@ -405,9 +442,9 @@ if IN_COLAB:
         )
         PROJECT_DIR = LOCAL_PROJECT_DIR
     else:
-        raise FileNotFoundError(
-            "Upload your project folder to '/content/drive/MyDrive/NLP project' or unzip it to '/content/NLP_project'!"
-        )
+        print(f"Cloning repository from {REPO_URL}...")
+        subprocess.run(["git", "clone", REPO_URL, str(LOCAL_PROJECT_DIR)], check=True)
+        PROJECT_DIR = LOCAL_PROJECT_DIR
 else:
     PROJECT_DIR = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
     DRIVE_BACKUP_DIR = PROJECT_DIR / "drive_backup_local"
@@ -481,16 +518,13 @@ def run_stage_and_sync(stage_name: str) -> None:
 print("Working directory :", Path.cwd())
 print("Drive backup dir  :", DRIVE_BACKUP_DIR)
 ALREADY_DONE = restore_from_drive()"""),
-        ("code", """# 3. Install Dependencies & Run Unit Tests (AST Compliance + Causality + IAA + BF16 checks)
+        ("code", """# 3. Install Dependencies, Verify Team Self-Annotated Dataset & Run Unit Tests
 !pip install -q -r requirements.txt
+from pathlib import Path
+ann_files = sorted((Path("data/self_annotated")).glob("annotator_*.jsonl"))
+print(f"Team annotation passes ready ({len(ann_files)}): {[p.name for p in ann_files]}")
 !pytest -q"""),
-        ("code", """# 4. (Optional) Import Your Team's 5-Annotator Google Sheet CSV Before Running Bonuses
-# Export your Google Sheet as CSV, save it in Google Drive, uncomment the lines below, and run!
-#
-# TEAM_SHEET_CSV = "/content/drive/MyDrive/NLP_team_annotations.csv"
-# !python3 scripts/import_google_sheet_annotations.py --csv "{TEAM_SHEET_CSV}" --replace-existing
-# sync_to_drive("google_sheet_import")"""),
-        ("md", "## 5. Run Pipeline Stage-by-Stage with Automatic Google Drive Checkpointing\nEvery cell below syncs `checkpoints/`, `outputs/`, and `docs/report.md` to Google Drive as soon as it finishes."),
+        ("md", "## 4. Run Pipeline Stage-by-Stage with Automatic Google Drive Checkpointing\nEvery cell below syncs `checkpoints/`, `outputs/`, and `docs/report.md` to Google Drive as soon as it finishes."),
         ("code", """# Stage 1/7: EDA + Tokenizer Fertility Analysis (MARBERTv2 vs XLM-RoBERTa-large)
 run_stage_and_sync("eda")"""),
         ("code", """# Stage 2/7: Model 1 — From-Scratch Transformer (Seq2Seq Norm + Encoder LID + Char-CNN/BiLSTM + Sentiment)
@@ -501,11 +535,11 @@ run_stage_and_sync("model2")"""),
 run_stage_and_sync("model3")"""),
         ("code", """# Stage 5/7: Ablation 1 (With vs. Without Franco Normalization) & Ablation 2 Consolidation
 run_stage_and_sync("ablations")"""),
-        ("code", """# Stage 6/7: Research Bonuses (5.3a Zero-Shot Hin-Eng, 5.3b Robustness Curve, 5.3c Multi-Annotator Fleiss' Kappa IAA)
+        ("code", """# Stage 6/7: Research Bonuses (5.3a Zero-Shot Hin-Eng, 5.3b Robustness Curve, 5.3c 5-Annotator Fleiss' Kappa IAA)
 run_stage_and_sync("bonuses")"""),
         ("code", """# Stage 7/7: Auto-Sync docs/report.md Directly From outputs/metrics/results.json
 run_stage_and_sync("report")"""),
-        ("code", """# 6. Package Final Zip Straight Into Google Drive for 1-Click Download to Your Mac
+        ("code", """# 5. Package Final Zip Straight Into Google Drive for 1-Click Download
 zip_dest = DRIVE_BACKUP_DIR / f"trained_artifacts_{MODE}.zip"
 !zip -r -q "{zip_dest}" checkpoints/ outputs/ docs/report.md data/self_annotated/
 print(f"All done! Final archive saved directly to Google Drive: {zip_dest}")"""),
