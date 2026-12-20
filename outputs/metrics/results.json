@@ -1,0 +1,4375 @@
+{
+  "metadata": {
+    "last_updated_utc": "2026-12-14T13:21:33.651334+00:00",
+    "run_mode": "smoke"
+  },
+  "hardware": {
+    "torch_version": "2.9.1",
+    "cuda_available": false,
+    "mps_available": true,
+    "device_name": "Apple Silicon MPS"
+  },
+  "eda": {
+    "lid": {
+      "dataset": "HaifaCLG/Arabizi (Shehadi & Wintner, WANLP 2022)",
+      "raw_token_rows": 29810,
+      "missing_tokens": 1,
+      "malformed_categ": 0,
+      "duplicate_sentences_removed": 5,
+      "clean_sentences": 2638,
+      "clean_tokens": 29766,
+      "unified_label_counts": {
+        "OTHER": 5701,
+        "EN": 16535,
+        "AR": 7530
+      },
+      "raw_script_counts": {
+        "other_punct": 4158,
+        "english": 16535,
+        "shared_ne": 1394,
+        "arabizi": 4859,
+        "arabic_script": 2671,
+        "french": 149
+      },
+      "switch_type_counts": {
+        "monolingual_en": 1212,
+        "intra_sentential": 614,
+        "monolingual_ar": 692,
+        "other_only": 114,
+        "inter_sentential": 6
+      },
+      "source_counts": {
+        "reddit": 979,
+        "twitter": 1659
+      },
+      "seq_len_stats": {
+        "min": 1,
+        "median": 8.0,
+        "mean": 11.28,
+        "p95": 30.0,
+        "max": 166
+      },
+      "split_sizes": {
+        "train": 166,
+        "val": 38,
+        "test": 36
+      }
+    },
+    "normalization": {
+      "primary_dataset": "medievalo/arabizi-msa-transliteration",
+      "egyptian_eval_dataset": "rabeeeehh/arabizi-kit-corpus",
+      "raw_sizes": {
+        "train": 36236,
+        "validation": 4027,
+        "test": 49
+      },
+      "malformed_filtered": 3,
+      "duplicates_removed": 153,
+      "train_origin_counts": {
+        "arbml_words": 191,
+        "msa_synthetic": 81,
+        "darija_sentences": 121,
+        "kit_egyptian": 1,
+        "akhanafer_sentences": 6
+      },
+      "split_sizes": {
+        "train": 400,
+        "val": 80,
+        "test": 48,
+        "egyptian_kit_eval": 97
+      }
+    },
+    "sentiment": {
+      "dataset": "arbml/ArSarcasm_v2",
+      "raw_train_rows": 12548,
+      "raw_test_rows": 3000,
+      "missing_train_text": 0,
+      "missing_test_text": 0,
+      "duplicates_removed": {
+        "train": 66,
+        "test": 5
+      },
+      "split_sizes": {
+        "train": 204,
+        "val": 36,
+        "test": 120
+      },
+      "train_label_counts": {
+        "NEU": 93,
+        "NEG": 75,
+        "POS": 36
+      },
+      "test_label_counts": {
+        "NEU": 30,
+        "NEG": 67,
+        "POS": 23
+      },
+      "train_dialect_counts": {
+        "msa": 148,
+        "egypt": 36,
+        "gulf": 11,
+        "levant": 9
+      },
+      "test_dialect_counts": {
+        "msa": 88,
+        "egypt": 17,
+        "gulf": 14,
+        "levant": 1
+      }
+    },
+    "self_annotated_count": 90
+  },
+  "tokenizer_analysis": {
+    "tokenizers": {
+      "UBC-NLP/MARBERTv2": {
+        "vocab_size": 100000,
+        "tokenizer_class": "BertTokenizerFast",
+        "diagnostic_words": {
+          "arabic_script": {
+            "mean_subwords_per_word": 1.125,
+            "split_rate": 0.125,
+            "unk_rate": 0.0,
+            "examples": {
+              "كانت": [
+                "كانت"
+              ],
+              "جامدة": [
+                "جامدة"
+              ],
+              "مبسوط": [
+                "مبسوط"
+              ],
+              "النهاردة": [
+                "النهاردة"
+              ],
+              "مفيش": [
+                "مفيش"
+              ],
+              "هتعمل": [
+                "هتعمل"
+              ],
+              "السيرفس": [
+                "السير",
+                "##فس"
+              ],
+              "الأبديت": [
+                "الابديت"
+              ]
+            }
+          },
+          "arabizi_franco": {
+            "mean_subwords_per_word": 3.0,
+            "split_rate": 0.9,
+            "unk_rate": 0.0,
+            "examples": {
+              "3ayez": [
+                "3",
+                "##ay",
+                "##ez"
+              ],
+              "7aga": [
+                "7",
+                "##aga"
+              ],
+              "gamda": [
+                "gam",
+                "##da"
+              ],
+              "gedan": [
+                "ge",
+                "##dan"
+              ],
+              "msh": [
+                "msh"
+              ],
+              "el-naharda": [
+                "el",
+                "-",
+                "na",
+                "##har",
+                "##da"
+              ],
+              "delwa2ti": [
+                "del",
+                "##wa",
+                "##2",
+                "##ti"
+              ],
+              "beya3kes": [
+                "bey",
+                "##a",
+                "##3",
+                "##ke",
+                "##s"
+              ],
+              "so2al": [
+                "so",
+                "##2a",
+                "##l"
+              ],
+              "5alas": [
+                "5",
+                "##ala",
+                "##s"
+              ]
+            }
+          },
+          "english": {
+            "mean_subwords_per_word": 2.375,
+            "split_rate": 0.75,
+            "unk_rate": 0.0,
+            "examples": {
+              "movie": [
+                "movie"
+              ],
+              "amazing": [
+                "amazing"
+              ],
+              "deadline": [
+                "dead",
+                "##line"
+              ],
+              "overrated": [
+                "over",
+                "##rate",
+                "##d"
+              ],
+              "crashing": [
+                "cr",
+                "##ash",
+                "##ing"
+              ],
+              "subtitles": [
+                "sub",
+                "##ti",
+                "##t",
+                "##les"
+              ],
+              "delivery": [
+                "del",
+                "##iver",
+                "##y"
+              ],
+              "feedback": [
+                "feed",
+                "##back"
+              ]
+            }
+          }
+        },
+        "corpus_fertility": {
+          "english": {
+            "token_count": 276,
+            "mean_fertility": 1.413,
+            "split_rate": 0.29,
+            "unk_rate": 0.0
+          },
+          "arabizi": {
+            "token_count": 123,
+            "mean_fertility": 2.138,
+            "split_rate": 0.683,
+            "unk_rate": 0.0
+          },
+          "arabic_script": {
+            "token_count": 7,
+            "mean_fertility": 1.0,
+            "split_rate": 0.0,
+            "unk_rate": 0.0
+          }
+        }
+      },
+      "FacebookAI/xlm-roberta-large": {
+        "vocab_size": 250002,
+        "tokenizer_class": "XLMRobertaTokenizerFast",
+        "diagnostic_words": {
+          "arabic_script": {
+            "mean_subwords_per_word": 2.375,
+            "split_rate": 0.875,
+            "unk_rate": 0.0,
+            "examples": {
+              "كانت": [
+                "▁كانت"
+              ],
+              "جامدة": [
+                "▁جام",
+                "دة"
+              ],
+              "مبسوط": [
+                "▁م",
+                "بس",
+                "وط"
+              ],
+              "النهاردة": [
+                "▁الن",
+                "هار",
+                "دة"
+              ],
+              "مفيش": [
+                "▁مف",
+                "يش"
+              ],
+              "هتعمل": [
+                "▁ه",
+                "ت",
+                "عمل"
+              ],
+              "السيرفس": [
+                "▁السير",
+                "فس"
+              ],
+              "الأبديت": [
+                "▁الأب",
+                "دي",
+                "ت"
+              ]
+            }
+          },
+          "arabizi_franco": {
+            "mean_subwords_per_word": 2.9,
+            "split_rate": 1.0,
+            "unk_rate": 0.0,
+            "examples": {
+              "3ayez": [
+                "▁3",
+                "aye",
+                "z"
+              ],
+              "7aga": [
+                "▁7",
+                "aga"
+              ],
+              "gamda": [
+                "▁gam",
+                "da"
+              ],
+              "gedan": [
+                "▁ge",
+                "dan"
+              ],
+              "msh": [
+                "▁m",
+                "sh"
+              ],
+              "el-naharda": [
+                "▁el",
+                "-",
+                "nah",
+                "arda"
+              ],
+              "delwa2ti": [
+                "▁del",
+                "wa",
+                "2",
+                "ti"
+              ],
+              "beya3kes": [
+                "▁be",
+                "ya",
+                "3",
+                "kes"
+              ],
+              "so2al": [
+                "▁so",
+                "2",
+                "al"
+              ],
+              "5alas": [
+                "▁5",
+                "ala",
+                "s"
+              ]
+            }
+          },
+          "english": {
+            "mean_subwords_per_word": 1.625,
+            "split_rate": 0.375,
+            "unk_rate": 0.0,
+            "examples": {
+              "movie": [
+                "▁movie"
+              ],
+              "amazing": [
+                "▁amazing"
+              ],
+              "deadline": [
+                "▁deadline"
+              ],
+              "overrated": [
+                "▁over",
+                "rat",
+                "ed"
+              ],
+              "crashing": [
+                "▁crash",
+                "ing"
+              ],
+              "subtitles": [
+                "▁sub",
+                "title",
+                "s"
+              ],
+              "delivery": [
+                "▁delivery"
+              ],
+              "feedback": [
+                "▁feedback"
+              ]
+            }
+          }
+        },
+        "corpus_fertility": {
+          "english": {
+            "token_count": 276,
+            "mean_fertility": 1.163,
+            "split_rate": 0.134,
+            "unk_rate": 0.0
+          },
+          "arabizi": {
+            "token_count": 123,
+            "mean_fertility": 1.959,
+            "split_rate": 0.626,
+            "unk_rate": 0.0
+          },
+          "arabic_script": {
+            "token_count": 7,
+            "mean_fertility": 1.571,
+            "split_rate": 0.571,
+            "unk_rate": 0.0
+          }
+        }
+      }
+    },
+    "sentence_examples": {
+      "UBC-NLP/MARBERTv2": {
+        "el movie كانت gamda gedan": [
+          "el",
+          "movie",
+          "كانت",
+          "gam",
+          "##da",
+          "ge",
+          "##dan"
+        ],
+        "ana 3ayez 7aga 7elwa w saree3a el-naharda": [
+          "ana",
+          "3",
+          "##ay",
+          "##ez",
+          "7",
+          "##aga",
+          "7",
+          "##elw",
+          "##a",
+          "w",
+          "sar",
+          "##ee",
+          "##3a",
+          "el",
+          "-",
+          "na",
+          "##har",
+          "##da"
+        ],
+        "الموفي كان بجد اوفر ريتد and waste of time": [
+          "الموف",
+          "##ي",
+          "كان",
+          "بجد",
+          "اوفر",
+          "ريت",
+          "##د",
+          "and",
+          "was",
+          "##te",
+          "of",
+          "time"
+        ],
+        "msh fahem leh el app keeps crashing ba3d el update": [
+          "msh",
+          "fah",
+          "##em",
+          "le",
+          "##h",
+          "el",
+          "app",
+          "keep",
+          "##s",
+          "cr",
+          "##ash",
+          "##ing",
+          "ba",
+          "##3d",
+          "el",
+          "update"
+        ]
+      },
+      "FacebookAI/xlm-roberta-large": {
+        "el movie كانت gamda gedan": [
+          "▁el",
+          "▁movie",
+          "▁كانت",
+          "▁gam",
+          "da",
+          "▁ge",
+          "dan"
+        ],
+        "ana 3ayez 7aga 7elwa w saree3a el-naharda": [
+          "▁ana",
+          "▁3",
+          "aye",
+          "z",
+          "▁7",
+          "aga",
+          "▁7",
+          "elwa",
+          "▁w",
+          "▁sare",
+          "e",
+          "3",
+          "a",
+          "▁el",
+          "-",
+          "nah",
+          "arda"
+        ],
+        "الموفي كان بجد اوفر ريتد and waste of time": [
+          "▁الم",
+          "وفي",
+          "▁كان",
+          "▁ب",
+          "جد",
+          "▁او",
+          "فر",
+          "▁ريت",
+          "د",
+          "▁and",
+          "▁was",
+          "te",
+          "▁of",
+          "▁time"
+        ],
+        "msh fahem leh el app keeps crashing ba3d el update": [
+          "▁m",
+          "sh",
+          "▁fa",
+          "hem",
+          "▁leh",
+          "▁el",
+          "▁app",
+          "▁keep",
+          "s",
+          "▁crash",
+          "ing",
+          "▁ba",
+          "3",
+          "d",
+          "▁el",
+          "▁update"
+        ]
+      }
+    }
+  },
+  "models": {
+    "model1_scratch_norm": {
+      "backbone": "From-Scratch Transformer Enc-Dec",
+      "params_millions": 0.18,
+      "train_time_sec": 2.2,
+      "epochs_ran": 3,
+      "best_val_loss": 3.2131,
+      "norm_cer": 1.2615,
+      "norm_wer": 2.2037,
+      "norm_exact_match": 0.0,
+      "norm_char_f1": 0.2664,
+      "history": {
+        "train_loss": [
+          3.8053,
+          3.2799,
+          3.2141
+        ],
+        "val_loss": [
+          3.3307,
+          3.2303,
+          3.2131
+        ]
+      },
+      "checkpoint": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/checkpoints/model1_scratch_norm.pt",
+      "figure": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/outputs/figures/loss_model1_norm.png",
+      "sample_predictions": [
+        {
+          "source": "mettabbal 7elw e7na el etnein talabna 7alawyat shokolata",
+          "reference": "متقبل حلو إحنا الاثنين طلبنا حلويات شوكولاتة",
+          "prediction": "ال الال ال ال ال ال ال ال ال ال ال الالال ال ال"
+        },
+        {
+          "source": "mardy nadafet el fondu2 men raw3et ta2m el este2bal el ra23een",
+          "reference": "مرضي نظّفت الفوندو من روعة طعم الاستقبال الراقصين",
+          "prediction": "ال الال ال ال ال ال ال ال ال ا ال ال ال ال ال ا"
+        },
+        {
+          "source": "el 5adamat nezafa",
+          "reference": "الخدمات نظافة",
+          "prediction": "الالالي ال الي ال ال الالي ال الي الي الي ال ال"
+        },
+        {
+          "source": "gameela moree7a el nazaafa",
+          "reference": "جميلة مريحة النظافة",
+          "prediction": "الال الي ال الي ال ال الال ال ال الالالي ال ال "
+        },
+        {
+          "source": "mawzafeen mozheleen 3esht 2odam el makan dah 7awaly senteen",
+          "reference": "موظفين مزهولين عشت قدام المكان ده حوالي سنتين",
+          "prediction": "الا الال ال ال ال ال ال ال ا ال ال الالال ال ال"
+        },
+        {
+          "source": "marrat yedayya3o el sayara shy 3areeb",
+          "reference": "مرة يدعيوا العربية شي عريب",
+          "prediction": "الا الال ال الي ال ال الال ال ال الالالالال ال "
+        },
+        {
+          "source": "el batates kanet a7la kanet betetbo5 ma3 3osaret el 5anzeer le sa3at el batates kanet tarya",
+          "reference": "البطاطس كانت أحلى وكانت بتتبوخ مع عشرة الخنزير لساعات البطاطس كانت طايرة",
+          "prediction": "الا ال ال ال ال ال ال ال ال ال ال ال الال ال ال"
+        },
+        {
+          "source": "momtaz 2a3gabny el makan",
+          "reference": "ممتاز عجبني المكان",
+          "prediction": "الالال ال الي ال ال الالال ال ال الالالالالال ا"
+        }
+      ]
+    },
+    "model1_scratch_lid": {
+      "backbone": "From-Scratch Encoder",
+      "use_char_features": false,
+      "char_encoder_type": null,
+      "params_millions": 0.141,
+      "train_time_sec": 1.78,
+      "epochs_ran": 3,
+      "best_val_macro_f1": 0.4131,
+      "lid_macro_f1": 0.4059,
+      "lid_weighted_f1": 0.5276,
+      "lid_accuracy": 0.5697,
+      "lid_per_class": {
+        "AR": {
+          "precision": 0.4188,
+          "recall": 0.7538,
+          "f1": 0.5385,
+          "support": 130
+        },
+        "EN": {
+          "precision": 0.7087,
+          "recall": 0.6522,
+          "f1": 0.6792,
+          "support": 276
+        },
+        "OTHER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 82
+        }
+      },
+      "lid_confusion_matrix": [
+        [
+          98,
+          32,
+          0
+        ],
+        [
+          96,
+          180,
+          0
+        ],
+        [
+          40,
+          42,
+          0
+        ]
+      ],
+      "history": {
+        "train_loss": [
+          1.2132,
+          1.0194,
+          1.0086
+        ],
+        "val_loss": [
+          0.9447,
+          0.9682,
+          0.9255
+        ],
+        "val_macro_f1": [
+          0.4066,
+          0.3987,
+          0.4131
+        ]
+      },
+      "checkpoint": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/checkpoints/model1_scratch_lid.pt",
+      "figure": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/outputs/figures/loss_model1_lid.png"
+    },
+    "model1_scratch_lid_char": {
+      "backbone": "From-Scratch Encoder + Char-CNN",
+      "use_char_features": true,
+      "char_encoder_type": "cnn",
+      "params_millions": 0.177,
+      "train_time_sec": 4.75,
+      "epochs_ran": 3,
+      "best_val_macro_f1": 0.4831,
+      "lid_macro_f1": 0.4867,
+      "lid_weighted_f1": 0.6071,
+      "lid_accuracy": 0.668,
+      "lid_per_class": {
+        "AR": {
+          "precision": 0.716,
+          "recall": 0.4462,
+          "f1": 0.5498,
+          "support": 130
+        },
+        "EN": {
+          "precision": 0.6534,
+          "recall": 0.9493,
+          "f1": 0.774,
+          "support": 276
+        },
+        "OTHER": {
+          "precision": 1.0,
+          "recall": 0.0732,
+          "f1": 0.1364,
+          "support": 82
+        }
+      },
+      "lid_confusion_matrix": [
+        [
+          58,
+          72,
+          0
+        ],
+        [
+          14,
+          262,
+          0
+        ],
+        [
+          9,
+          67,
+          6
+        ]
+      ],
+      "history": {
+        "train_loss": [
+          1.3748,
+          1.0163,
+          0.8932
+        ],
+        "val_loss": [
+          0.9629,
+          0.8975,
+          0.8615
+        ],
+        "val_macro_f1": [
+          0.2966,
+          0.4672,
+          0.4831
+        ]
+      },
+      "checkpoint": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/checkpoints/model1_scratch_lid_char_cnn.pt",
+      "figure": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/outputs/figures/loss_model1_lid_char_cnn.png"
+    },
+    "model1_scratch_lid_char_bilstm": {
+      "backbone": "From-Scratch Encoder + Char-BILSTM",
+      "use_char_features": true,
+      "char_encoder_type": "bilstm",
+      "params_millions": 0.166,
+      "train_time_sec": 2.36,
+      "epochs_ran": 3,
+      "best_val_macro_f1": 0.3433,
+      "lid_macro_f1": 0.3694,
+      "lid_weighted_f1": 0.5203,
+      "lid_accuracy": 0.623,
+      "lid_per_class": {
+        "AR": {
+          "precision": 0.8788,
+          "recall": 0.2231,
+          "f1": 0.3558,
+          "support": 130
+        },
+        "EN": {
+          "precision": 0.6044,
+          "recall": 0.9964,
+          "f1": 0.7524,
+          "support": 276
+        },
+        "OTHER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 82
+        }
+      },
+      "lid_confusion_matrix": [
+        [
+          29,
+          101,
+          0
+        ],
+        [
+          1,
+          275,
+          0
+        ],
+        [
+          3,
+          79,
+          0
+        ]
+      ],
+      "history": {
+        "train_loss": [
+          1.6303,
+          1.186,
+          1.0365
+        ],
+        "val_loss": [
+          1.4318,
+          1.0972,
+          1.0289
+        ],
+        "val_macro_f1": [
+          0.1695,
+          0.2454,
+          0.3433
+        ]
+      },
+      "checkpoint": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/checkpoints/model1_scratch_lid_char_bilstm.pt",
+      "figure": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/outputs/figures/loss_model1_lid_char_bilstm.png"
+    },
+    "model1_scratch_sent": {
+      "backbone": "From-Scratch Encoder (Sentiment)",
+      "params_millions": 0.215,
+      "train_time_sec": 1.36,
+      "epochs_ran": 3,
+      "best_val_macro_f1": 0.364,
+      "sentiment_macro_f1": 0.2642,
+      "sentiment_accuracy": 0.3583,
+      "sentiment_per_class": {
+        "NEG": {
+          "precision": 0.5238,
+          "recall": 0.3284,
+          "f1": 0.4037,
+          "support": 67
+        },
+        "NEU": {
+          "precision": 0.2692,
+          "recall": 0.7,
+          "f1": 0.3889,
+          "support": 30
+        },
+        "POS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 23
+        }
+      },
+      "history": {
+        "train_loss": [
+          1.0674,
+          1.0428,
+          1.0162
+        ],
+        "val_loss": [
+          1.0385,
+          0.9934,
+          0.9384
+        ],
+        "val_macro_f1": [
+          0.3132,
+          0.255,
+          0.364
+        ]
+      },
+      "checkpoint": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/checkpoints/model1_scratch_sent.pt",
+      "figure": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/outputs/figures/loss_model1_sent.png"
+    },
+    "model2_marbert_lid": {
+      "backbone": "UBC-NLP/MARBERTv2",
+      "use_char_features": false,
+      "char_encoder_type": null,
+      "params_millions": 162.84,
+      "train_time_sec": 14.88,
+      "peak_vram_gb": null,
+      "epochs_ran": 2,
+      "best_val_macro_f1": 0.4781,
+      "lid_macro_f1": 0.529,
+      "lid_weighted_f1": 0.6725,
+      "lid_accuracy": 0.7428,
+      "lid_per_class": {
+        "AR": {
+          "precision": 0.8017,
+          "recall": 0.7154,
+          "f1": 0.7561,
+          "support": 130
+        },
+        "EN": {
+          "precision": 0.7243,
+          "recall": 0.9745,
+          "f1": 0.831,
+          "support": 275
+        },
+        "OTHER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 81
+        }
+      },
+      "lid_confusion_matrix": [
+        [
+          93,
+          37,
+          0
+        ],
+        [
+          7,
+          268,
+          0
+        ],
+        [
+          16,
+          65,
+          0
+        ]
+      ],
+      "history": {
+        "train_loss": [
+          1.0301,
+          0.9164
+        ],
+        "val_loss": [
+          0.9703,
+          0.9135
+        ],
+        "val_macro_f1": [
+          0.3746,
+          0.4781
+        ]
+      },
+      "checkpoint": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/checkpoints/model2_marbert_lid.pt",
+      "figure": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/outputs/figures/loss_model2_marbert_lid.png"
+    },
+    "model2_marbert_lid_char": {
+      "backbone": "UBC-NLP/MARBERTv2",
+      "use_char_features": true,
+      "char_encoder_type": "cnn",
+      "params_millions": 164.1,
+      "train_time_sec": 95.93,
+      "peak_vram_gb": null,
+      "epochs_ran": 2,
+      "best_val_macro_f1": 0.5059,
+      "lid_macro_f1": 0.5501,
+      "lid_weighted_f1": 0.6969,
+      "lid_accuracy": 0.7675,
+      "lid_per_class": {
+        "AR": {
+          "precision": 0.7606,
+          "recall": 0.8308,
+          "f1": 0.7941,
+          "support": 130
+        },
+        "EN": {
+          "precision": 0.7703,
+          "recall": 0.9636,
+          "f1": 0.8562,
+          "support": 275
+        },
+        "OTHER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 81
+        }
+      },
+      "lid_confusion_matrix": [
+        [
+          108,
+          22,
+          0
+        ],
+        [
+          10,
+          265,
+          0
+        ],
+        [
+          24,
+          57,
+          0
+        ]
+      ],
+      "history": {
+        "train_loss": [
+          0.9651,
+          0.7809
+        ],
+        "val_loss": [
+          0.906,
+          0.8013
+        ],
+        "val_macro_f1": [
+          0.4868,
+          0.5059
+        ]
+      },
+      "checkpoint": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/checkpoints/model2_marbert_lid_char_cnn.pt",
+      "figure": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/outputs/figures/loss_model2_marbert_lid_char_cnn.png"
+    },
+    "model2_marbert_sent": {
+      "backbone": "UBC-NLP/MARBERTv2",
+      "use_char_features": false,
+      "char_encoder_type": null,
+      "params_millions": 163.14,
+      "train_time_sec": 12.69,
+      "peak_vram_gb": null,
+      "epochs_ran": 2,
+      "best_val_macro_f1": 0.4545,
+      "sentiment_macro_f1": 0.3454,
+      "sentiment_weighted_f1": 0.4629,
+      "sentiment_accuracy": 0.4833,
+      "sentiment_per_class": {
+        "NEG": {
+          "precision": 0.7407,
+          "recall": 0.597,
+          "f1": 0.6612,
+          "support": 67
+        },
+        "NEU": {
+          "precision": 0.2727,
+          "recall": 0.6,
+          "f1": 0.375,
+          "support": 30
+        },
+        "POS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 23
+        }
+      },
+      "sentiment_confusion_matrix": [
+        [
+          40,
+          27,
+          0
+        ],
+        [
+          12,
+          18,
+          0
+        ],
+        [
+          2,
+          21,
+          0
+        ]
+      ],
+      "history": {
+        "train_loss": [
+          1.0919,
+          1.0371
+        ],
+        "val_loss": [
+          1.0236,
+          0.9932
+        ],
+        "val_macro_f1": [
+          0.4545,
+          0.4275
+        ]
+      },
+      "checkpoint": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/checkpoints/model2_marbert_sent.pt",
+      "figure": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/outputs/figures/loss_model2_marbert_sent.png"
+    },
+    "model3_multitask_marbert": {
+      "backbone": "UBC-NLP/MARBERTv2",
+      "use_char_features": false,
+      "char_encoder_type": null,
+      "params_millions": 163.14,
+      "train_time_sec": 23.54,
+      "peak_vram_gb": null,
+      "epochs_ran": 2,
+      "best_val_combined_f1": 0.5619,
+      "lid_macro_f1": 0.5501,
+      "lid_weighted_f1": 0.6928,
+      "lid_accuracy": 0.7634,
+      "lid_per_class": {
+        "AR": {
+          "precision": 0.8417,
+          "recall": 0.7769,
+          "f1": 0.808,
+          "support": 130
+        },
+        "EN": {
+          "precision": 0.7377,
+          "recall": 0.9818,
+          "f1": 0.8424,
+          "support": 275
+        },
+        "OTHER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 81
+        }
+      },
+      "lid_confusion_matrix": [
+        [
+          101,
+          29,
+          0
+        ],
+        [
+          5,
+          270,
+          0
+        ],
+        [
+          14,
+          67,
+          0
+        ]
+      ],
+      "sentiment_macro_f1": 0.4161,
+      "sentiment_weighted_f1": 0.5183,
+      "sentiment_accuracy": 0.55,
+      "sentiment_per_class": {
+        "NEG": {
+          "precision": 0.6579,
+          "recall": 0.7463,
+          "f1": 0.6993,
+          "support": 67
+        },
+        "NEU": {
+          "precision": 0.3333,
+          "recall": 0.4667,
+          "f1": 0.3889,
+          "support": 30
+        },
+        "POS": {
+          "precision": 1.0,
+          "recall": 0.087,
+          "f1": 0.16,
+          "support": 23
+        }
+      },
+      "sentiment_confusion_matrix": [
+        [
+          50,
+          17,
+          0
+        ],
+        [
+          16,
+          14,
+          0
+        ],
+        [
+          10,
+          11,
+          2
+        ]
+      ],
+      "history": {
+        "train_loss": [
+          2.1708,
+          2.0159
+        ],
+        "val_loss": [
+          2.0321,
+          1.9612
+        ],
+        "val_lid_f1": [
+          0.5089,
+          0.5219
+        ],
+        "val_sent_f1": [
+          0.5251,
+          0.6019
+        ],
+        "val_combined_f1": [
+          0.517,
+          0.5619
+        ]
+      },
+      "checkpoint": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/checkpoints/model3_multitask_marbert.pt",
+      "figure": "/Users/omar/Desktop/College/Semester 7/NLP/NLP project/outputs/figures/loss_model3_multitask_marbert.png"
+    }
+  },
+  "ablation_char_features": {
+    "Model 1 — Scratch Encoder LID": {
+      "without_char_macro_f1": 0.4059,
+      "with_char_cnn_macro_f1": 0.4867,
+      "with_char_bilstm_macro_f1": 0.3694
+    },
+    "Model 2 — MARBERTv2 LID": {
+      "without_char_macro_f1": 0.529,
+      "with_char_cnn_macro_f1": 0.5501,
+      "with_char_bilstm_macro_f1": null
+    }
+  },
+  "error_analysis": {
+    "best_lid": {
+      "overall": {
+        "macro_f1": 0.529,
+        "weighted_f1": 0.6725,
+        "accuracy": 0.7428,
+        "support": 486,
+        "per_class": {
+          "AR": {
+            "precision": 0.8017,
+            "recall": 0.7154,
+            "f1": 0.7561,
+            "support": 130
+          },
+          "EN": {
+            "precision": 0.7243,
+            "recall": 0.9745,
+            "f1": 0.831,
+            "support": 275
+          },
+          "OTHER": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 81
+          }
+        },
+        "confusion_matrix": [
+          [
+            93,
+            37,
+            0
+          ],
+          [
+            7,
+            268,
+            0
+          ],
+          [
+            16,
+            65,
+            0
+          ]
+        ]
+      },
+      "by_switch_sentence": {
+        "intra_sentential": {
+          "macro_f1": 0.505,
+          "weighted_f1": 0.6231,
+          "accuracy": 0.6914,
+          "tokens": 337
+        },
+        "monolingual_ar": {
+          "macro_f1": 0.2963,
+          "weighted_f1": 0.7111,
+          "accuracy": 0.8,
+          "tokens": 5
+        },
+        "monolingual_en": {
+          "macro_f1": 0.3085,
+          "weighted_f1": 0.7968,
+          "accuracy": 0.8611,
+          "tokens": 144
+        }
+      },
+      "by_switch_boundary": {
+        "at_switch_point": {
+          "macro_f1": 0.3817,
+          "accuracy": 0.5849,
+          "tokens": 53
+        },
+        "non_switch_token": {
+          "macro_f1": 0.5542,
+          "accuracy": 0.7621,
+          "tokens": 433
+        }
+      },
+      "by_script": {
+        "arabic_script": {
+          "accuracy": 0.0,
+          "ar_recall": 0.0,
+          "weighted_f1": 0.0,
+          "tokens": 7
+        },
+        "arabizi": {
+          "accuracy": 0.7561,
+          "ar_recall": 0.7561,
+          "weighted_f1": 0.8611,
+          "tokens": 123
+        },
+        "latin_english": {
+          "accuracy": 0.9745,
+          "ar_recall": null,
+          "weighted_f1": 0.9871,
+          "tokens": 275
+        },
+        "other_ne_punct": {
+          "accuracy": 0.0,
+          "ar_recall": null,
+          "weighted_f1": 0.0,
+          "tokens": 81
+        }
+      },
+      "qualitative_correct": [
+        {
+          "text": "his mum is jamaican",
+          "switch_type": "monolingual_en",
+          "gold": [
+            "EN",
+            "EN",
+            "EN",
+            "EN"
+          ],
+          "pred": [
+            "EN",
+            "EN",
+            "EN",
+            "EN"
+          ],
+          "num_errors": 0,
+          "errors": []
+        },
+        {
+          "text": "I love men but without the n",
+          "switch_type": "monolingual_en",
+          "gold": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN"
+          ],
+          "pred": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN"
+          ],
+          "num_errors": 0,
+          "errors": []
+        },
+        {
+          "text": "taree2 el sahel albeeno hot wheels",
+          "switch_type": "intra_sentential",
+          "gold": [
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "EN",
+            "EN"
+          ],
+          "pred": [
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "EN",
+            "EN"
+          ],
+          "num_errors": 0,
+          "errors": []
+        },
+        {
+          "text": "This picture made my heart so happy",
+          "switch_type": "monolingual_en",
+          "gold": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN"
+          ],
+          "pred": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN"
+          ],
+          "num_errors": 0,
+          "errors": []
+        },
+        {
+          "text": "I triedd boyy the same results khalas rah ontor shi kam nhar ta shuf",
+          "switch_type": "intra_sentential",
+          "gold": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR"
+          ],
+          "pred": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR"
+          ],
+          "num_errors": 0,
+          "errors": []
+        }
+      ],
+      "qualitative_incorrect": [
+        {
+          "text": "It translates to “ burry me ” , but the intended meaning is “ may you outlive me ” .",
+          "switch_type": "monolingual_en",
+          "gold": [
+            "EN",
+            "EN",
+            "EN",
+            "OTHER",
+            "EN",
+            "EN",
+            "OTHER",
+            "OTHER",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "OTHER",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "OTHER",
+            "OTHER"
+          ],
+          "pred": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN"
+          ],
+          "num_errors": 6,
+          "errors": [
+            {
+              "token": "“",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "other_punct"
+            },
+            {
+              "token": "”",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "other_punct"
+            },
+            {
+              "token": ",",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "other_punct"
+            },
+            {
+              "token": "“",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "other_punct"
+            },
+            {
+              "token": "”",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "other_punct"
+            }
+          ]
+        },
+        {
+          "text": "Hi mohamed salah is cancelled w masm3sh 7d y2ol 3leh fakhr el 3arb tany",
+          "switch_type": "intra_sentential",
+          "gold": [
+            "EN",
+            "OTHER",
+            "OTHER",
+            "EN",
+            "EN",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "OTHER",
+            "AR"
+          ],
+          "pred": [
+            "EN",
+            "AR",
+            "EN",
+            "EN",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR"
+          ],
+          "num_errors": 4,
+          "errors": [
+            {
+              "token": "mohamed",
+              "gold": "OTHER",
+              "pred": "AR",
+              "script": "shared_ne"
+            },
+            {
+              "token": "salah",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "shared_ne"
+            },
+            {
+              "token": "cancelled",
+              "gold": "EN",
+              "pred": "AR",
+              "script": "english"
+            },
+            {
+              "token": "3arb",
+              "gold": "OTHER",
+              "pred": "AR",
+              "script": "shared_ne"
+            }
+          ]
+        },
+        {
+          "text": "L sou2al lli byetrah nafso : fina nenzal aal baher during the upcoming lockdown ?",
+          "switch_type": "intra_sentential",
+          "gold": [
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "OTHER",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "OTHER"
+          ],
+          "pred": [
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "EN",
+            "EN",
+            "EN",
+            "AR"
+          ],
+          "num_errors": 3,
+          "errors": [
+            {
+              "token": ":",
+              "gold": "OTHER",
+              "pred": "AR",
+              "script": "other_punct"
+            },
+            {
+              "token": "during",
+              "gold": "EN",
+              "pred": "AR",
+              "script": "english"
+            },
+            {
+              "token": "?",
+              "gold": "OTHER",
+              "pred": "AR",
+              "script": "other_punct"
+            }
+          ]
+        },
+        {
+          "text": "AHAHHAA Kont lessa dakhal a2ool en wheelers made this extra special , zoom calls elite ba2aa",
+          "switch_type": "intra_sentential",
+          "gold": [
+            "OTHER",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "OTHER",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "OTHER",
+            "OTHER",
+            "EN",
+            "EN",
+            "AR"
+          ],
+          "pred": [
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "AR",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "AR"
+          ],
+          "num_errors": 4,
+          "errors": [
+            {
+              "token": "AHAHHAA",
+              "gold": "OTHER",
+              "pred": "AR",
+              "script": "other_punct"
+            },
+            {
+              "token": "wheelers",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "shared_ne"
+            },
+            {
+              "token": ",",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "other_punct"
+            },
+            {
+              "token": "zoom",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "shared_ne"
+            }
+          ]
+        },
+        {
+          "text": "We wear clothes made out of animals and eat animal products .",
+          "switch_type": "monolingual_en",
+          "gold": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "OTHER"
+          ],
+          "pred": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN"
+          ],
+          "num_errors": 1,
+          "errors": [
+            {
+              "token": ".",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "other_punct"
+            }
+          ]
+        },
+        {
+          "text": "you told me ya habla",
+          "switch_type": "intra_sentential",
+          "gold": [
+            "EN",
+            "EN",
+            "EN",
+            "AR",
+            "AR"
+          ],
+          "pred": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN"
+          ],
+          "num_errors": 2,
+          "errors": [
+            {
+              "token": "ya",
+              "gold": "AR",
+              "pred": "EN",
+              "script": "arabizi"
+            },
+            {
+              "token": "habla",
+              "gold": "AR",
+              "pred": "EN",
+              "script": "arabizi"
+            }
+          ]
+        },
+        {
+          "text": "Its always a bitch in a basic black zara outift",
+          "switch_type": "monolingual_en",
+          "gold": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "OTHER",
+            "EN"
+          ],
+          "pred": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN"
+          ],
+          "num_errors": 1,
+          "errors": [
+            {
+              "token": "zara",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "shared_ne"
+            }
+          ]
+        },
+        {
+          "text": "Lalalaalalal not hearing u , Farook is superior w khalas dont fight it .",
+          "switch_type": "intra_sentential",
+          "gold": [
+            "OTHER",
+            "EN",
+            "EN",
+            "EN",
+            "OTHER",
+            "OTHER",
+            "EN",
+            "EN",
+            "AR",
+            "AR",
+            "EN",
+            "EN",
+            "EN",
+            "OTHER"
+          ],
+          "pred": [
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN",
+            "EN"
+          ],
+          "num_errors": 6,
+          "errors": [
+            {
+              "token": "Lalalaalalal",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "other_punct"
+            },
+            {
+              "token": ",",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "other_punct"
+            },
+            {
+              "token": "Farook",
+              "gold": "OTHER",
+              "pred": "EN",
+              "script": "shared_ne"
+            },
+            {
+              "token": "w",
+              "gold": "AR",
+              "pred": "EN",
+              "script": "arabizi"
+            },
+            {
+              "token": "khalas",
+              "gold": "AR",
+              "pred": "EN",
+              "script": "arabizi"
+            }
+          ]
+        }
+      ]
+    },
+    "best_sentiment": {
+      "overall": {
+        "macro_f1": 0.3454,
+        "weighted_f1": 0.4629,
+        "accuracy": 0.4833,
+        "support": 120,
+        "per_class": {
+          "NEG": {
+            "precision": 0.7407,
+            "recall": 0.597,
+            "f1": 0.6612,
+            "support": 67
+          },
+          "NEU": {
+            "precision": 0.2727,
+            "recall": 0.6,
+            "f1": 0.375,
+            "support": 30
+          },
+          "POS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 23
+          }
+        },
+        "confusion_matrix": [
+          [
+            40,
+            27,
+            0
+          ],
+          [
+            12,
+            18,
+            0
+          ],
+          [
+            2,
+            21,
+            0
+          ]
+        ]
+      },
+      "by_dialect": {
+        "egypt": {
+          "macro_f1": 0.3232,
+          "accuracy": 0.5294,
+          "support": 17
+        },
+        "gulf": {
+          "macro_f1": 0.2444,
+          "accuracy": 0.2857,
+          "support": 14
+        },
+        "levant": {
+          "macro_f1": 0.3333,
+          "accuracy": 1.0,
+          "support": 1
+        },
+        "msa": {
+          "macro_f1": 0.3527,
+          "accuracy": 0.5,
+          "support": 88
+        }
+      },
+      "by_sarcasm": {
+        "non_sarcastic": {
+          "macro_f1": 0.3319,
+          "accuracy": 0.4177,
+          "support": 79
+        },
+        "sarcastic": {
+          "macro_f1": 0.3354,
+          "accuracy": 0.6098,
+          "support": 41
+        }
+      },
+      "by_script": {
+        "arabic_and_en_only": {
+          "macro_f1": 0.3454,
+          "accuracy": 0.4833,
+          "support": 120
+        }
+      },
+      "qualitative_correct": [
+        {
+          "text": "قذف منتظرالزيدي الرئيس الأمريكي جورج بوش بالحذاءفي بغداد وقذف مواطن مصري كلب المجوس أحمدي نجاد بذات الحذاء في القاهرة إنه زمن الأحذية",
+          "dialect": "msa",
+          "gold": "NEU",
+          "pred": "NEU",
+          "confidence": 0.3624
+        },
+        {
+          "text": "اعملل إلي يريحكك وتولعع النااس 🤞",
+          "dialect": "msa",
+          "gold": "NEG",
+          "pred": "NEG",
+          "confidence": 0.3515
+        },
+        {
+          "text": "مهلة \"تيك توك\" تنتهي ووزارة الخزانة الأميركية تبدأ بسحب استثمارات الشركة المالكة للتطبيقالشرق الشرق للأخبار <URL>",
+          "dialect": "msa",
+          "gold": "NEU",
+          "pred": "NEU",
+          "confidence": 0.3998
+        },
+        {
+          "text": "ليش اللي أصواتهم حلوة لما تقول لهم غنو غصب يرضون يغنون لك !! بس اللي صوته نشاز يمشي و يغني !!؟ القدر ؟",
+          "dialect": "msa",
+          "gold": "NEG",
+          "pred": "NEG",
+          "confidence": 0.3578
+        },
+        {
+          "text": "مش قادر انا مش قادر أديك أجيب منين هتكلوا مصر ياعنى أقسم بالله ياحبيبى ياأأمين",
+          "dialect": "msa",
+          "gold": "NEG",
+          "pred": "NEG",
+          "confidence": 0.3541
+        },
+        {
+          "text": "هو كل فاينال بقيت احلم بى مش ممكن يعنى احا",
+          "dialect": "msa",
+          "gold": "NEG",
+          "pred": "NEG",
+          "confidence": 0.3566
+        },
+        {
+          "text": "احتجاز حسام حسن للورد التحريات وبعدها اخبط ف خبر ورد تحريات الامن الوطني بعدهاخبرحبسه4ايام هو تحريات امن وطني ليه اعتدي ع مفاعل نووي",
+          "dialect": "msa",
+          "gold": "NEG",
+          "pred": "NEG",
+          "confidence": 0.3653
+        },
+        {
+          "text": "سامع طراطيش كلام عن خناقة بين السيد محلب ,,وبين عتاة و حيتان قضاة البلد في موضوع الأراضي اللي إتاخدت بدون وجه حق ,, وكمان تمن الأراضي المسروقة وصل ل رقم خيالي ,, ربنا يقويك يا باشمهندس محلب ,, قدها و هاتسترجع الأرض",
+          "dialect": "egypt",
+          "gold": "NEG",
+          "pred": "NEG",
+          "confidence": 0.3543
+        }
+      ],
+      "qualitative_incorrect": [
+        {
+          "text": "النسويات حثاله المجتمع انشاء ايميل ،تسجيل مواعيد في المستشفى دعوات إكترونيه ،زواج ،مواليد، لجميع مناسباتكم فتح حساب في حافز تواصل دايركت😍🤝.اتمنى تدعموني😔خدمتكم شرفُ لنا ❤️",
+          "dialect": "msa",
+          "gold": "NEG",
+          "pred": "NEU",
+          "confidence": 0.3475
+        },
+        {
+          "text": "مقتل أبو حفص الشهري .. أمير القاعدة في باكستان ، أحس بالفخر وأنا أشوف زعماء الإجرام القاعدي بكل مكان سعوديين .. تركنا بصمتنا بشيء",
+          "dialect": "msa",
+          "gold": "NEU",
+          "pred": "NEG",
+          "confidence": 0.3597
+        },
+        {
+          "text": "البقاء للأصدق والأوفى دائماً",
+          "dialect": "msa",
+          "gold": "POS",
+          "pred": "NEU",
+          "confidence": 0.3519
+        },
+        {
+          "text": "بما ان الجوامد تتمدد بالحرارة وتتقلص بالبرودة ليش شارع الستين في الصيف مايصير شارع الواحد وستين !؟ مجرد تساؤل",
+          "dialect": "msa",
+          "gold": "NEG",
+          "pred": "NEU",
+          "confidence": 0.3564
+        },
+        {
+          "text": "اللهم نور دروب العباد الصالحين والساعيين لنجاح من ترضى عليهم بفضلك وقدرتك يا كريم يا رحيم يا جبار اللهم امين ✅انتخابات مجلس الامه 2020",
+          "dialect": "msa",
+          "gold": "POS",
+          "pred": "NEU",
+          "confidence": 0.3474
+        },
+        {
+          "text": "متصنع الود أقبح من صريح العِدا",
+          "dialect": "msa",
+          "gold": "NEG",
+          "pred": "NEU",
+          "confidence": 0.35
+        },
+        {
+          "text": "ات بوي موجود لجيمين بس لاتقولوه لاي نكره",
+          "dialect": "gulf",
+          "gold": "NEG",
+          "pred": "NEU",
+          "confidence": 0.3576
+        },
+        {
+          "text": "ديرتي اليوم في عيني خيالحضنها غيم وفي سوالفها مطر 🌧الجوف دومة الجندل <URL>",
+          "dialect": "msa",
+          "gold": "NEG",
+          "pred": "NEU",
+          "confidence": 0.3633
+        }
+      ]
+    }
+  },
+  "ablation_normalization": {
+    "Model 2 (MARBERTv2 LID) — HaifaCLG Test": {
+      "raw_macro_f1": 0.5365,
+      "norm_macro_f1": 0.3346,
+      "raw_franco_acc": 0.7561,
+      "norm_franco_acc": 0.1626
+    },
+    "Model 2 (MARBERTv2 LID) — Self-Annotated": {
+      "raw_macro_f1": 0.3266,
+      "norm_macro_f1": 0.1415,
+      "raw_franco_acc": 0.835,
+      "norm_franco_acc": 0.01
+    },
+    "Model 2 (MARBERTv2 Sentiment) — Self-Annotated": {
+      "raw_macro_f1": 0.3219,
+      "norm_macro_f1": 0.2973,
+      "raw_franco_acc": null,
+      "norm_franco_acc": null
+    },
+    "Model 3 (Multitask LID) — Self-Annotated": {
+      "raw_macro_f1": 0.336,
+      "norm_macro_f1": 0.1799,
+      "raw_franco_acc": 0.85,
+      "norm_franco_acc": 0.09
+    },
+    "Model 3 (Multitask Sentiment) — Self-Annotated": {
+      "raw_macro_f1": 0.3548,
+      "norm_macro_f1": 0.3253,
+      "raw_franco_acc": null,
+      "norm_franco_acc": null
+    }
+  },
+  "bonuses": {
+    "zero_shot_hineng_eda": {
+      "dataset": "LinCE Hindi-English LID (HuggMachas/Lince_benchmark_lid_hineng_train_valid, dev)",
+      "sentences": 100,
+      "tokens": 2117,
+      "mapped_label_counts": {
+        "EN": 1282,
+        "OTHER": 414,
+        "AR": 421
+      },
+      "raw_label_counts": {
+        "lang1": 1282,
+        "other": 310,
+        "ne": 102,
+        "lang2": 421,
+        "fw": 1,
+        "mixed": 1
+      }
+    },
+    "zero_shot_hineng": {
+      "Model 1 (Scratch Encoder LID)": {
+        "model": "Model 1 (Scratch Encoder LID)",
+        "source_pair": "Arabic / Arabizi – English",
+        "target_pair": "Hindi (Romanized) – English (LinCE lid_hineng dev)",
+        "metrics": {
+          "macro_f1": 0.368,
+          "weighted_f1": 0.5159,
+          "accuracy": 0.566,
+          "support": 1954,
+          "per_class": {
+            "AR": {
+              "precision": 0.301,
+              "recall": 0.5068,
+              "f1": 0.3777,
+              "support": 367
+            },
+            "EN": {
+              "precision": 0.6886,
+              "recall": 0.7686,
+              "f1": 0.7264,
+              "support": 1197
+            },
+            "OTHER": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 390
+            }
+          },
+          "confusion_matrix": [
+            [
+              186,
+              181,
+              0
+            ],
+            [
+              277,
+              920,
+              0
+            ],
+            [
+              155,
+              235,
+              0
+            ]
+          ]
+        },
+        "hindi_slot_transfer": {
+          "total_romanized_hindi_tokens": 367,
+          "mapped_to_non_en_slot_rate": 0.5068,
+          "misclassified_as_en_rate": 0.4932,
+          "misclassified_as_other_rate": 0.0
+        },
+        "qualitative_examples": [
+          {
+            "tokens": [
+              "Sir",
+              "Salman",
+              "ko",
+              "koi",
+              "advice",
+              "kyun",
+              "nahi",
+              "dete",
+              "aap",
+              "..",
+              "..",
+              "arrogant",
+              "man",
+              "..",
+              "..",
+              ".",
+              "killer",
+              "of",
+              "rode",
+              "dwellers",
+              "..",
+              "..",
+              ".",
+              "bucks",
+              "killer",
+              "..",
+              "..",
+              "."
+            ],
+            "gold_mapped": [
+              "EN",
+              "OTHER",
+              "L1_HINDI",
+              "L1_HINDI",
+              "EN",
+              "L1_HINDI",
+              "L1_HINDI",
+              "L1_HINDI",
+              "L1_HINDI",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER"
+            ],
+            "pred": [
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "L1_NON_EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN"
+            ]
+          },
+          {
+            "tokens": [
+              "#235",
+              ":",
+              "In",
+              "my",
+              "4th",
+              "year",
+              "I",
+              "had",
+              "to",
+              "do",
+              "500",
+              "hrs",
+              "community",
+              "service",
+              "(",
+              "for",
+              "DAC",
+              "I",
+              "got",
+              "in",
+              "2nd",
+              "yr",
+              ",",
+              "that's",
+              "another",
+              "story",
+              ")",
+              "so",
+              "I",
+              "conned",
+              "a",
+              "cool",
+              "prof",
+              "to",
+              "let",
+              "me",
+              "do",
+              "chamchagiri",
+              "for",
+              "him",
+              "in",
+              "his",
+              "lab",
+              "and",
+              "he",
+              "would",
+              "give",
+              "me",
+              "a",
+              "certi",
+              "saying",
+              "I",
+              "did",
+              "the",
+              "community",
+              "service",
+              "under",
+              "his",
+              "supervision",
+              "."
+            ],
+            "gold_mapped": [
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "L1_HINDI",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER"
+            ],
+            "pred": [
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN"
+            ]
+          },
+          {
+            "tokens": [
+              "@rinib1",
+              "92.7",
+              "FM",
+              "pay",
+              "neelabh",
+              "misra",
+              "9.45",
+              "pm",
+              "pay",
+              "achee",
+              "story",
+              "sunate",
+              "hain",
+              "-",
+              "bahut",
+              "badiya",
+              "-",
+              "will",
+              "tweet",
+              "1",
+              "more",
+              "tomorrow",
+              "-",
+              "on",
+              "honesty"
+            ],
+            "gold_mapped": [
+              "OTHER",
+              "OTHER",
+              "EN",
+              "L1_HINDI",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "L1_HINDI",
+              "L1_HINDI",
+              "EN",
+              "L1_HINDI",
+              "L1_HINDI",
+              "OTHER",
+              "L1_HINDI",
+              "L1_HINDI",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN"
+            ],
+            "pred": [
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN"
+            ]
+          },
+          {
+            "tokens": [
+              "Happy",
+              "Gilmore",
+              "ka",
+              "remake"
+            ],
+            "gold_mapped": [
+              "OTHER",
+              "OTHER",
+              "L1_HINDI",
+              "EN"
+            ],
+            "pred": [
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN"
+            ]
+          },
+          {
+            "tokens": [
+              "Veriy",
+              "nice",
+              "sir",
+              "ji"
+            ],
+            "gold_mapped": [
+              "EN",
+              "EN",
+              "EN",
+              "L1_HINDI"
+            ],
+            "pred": [
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN"
+            ]
+          },
+          {
+            "tokens": [
+              "I",
+              "am",
+              "feeling",
+              "pity",
+              "for",
+              "the",
+              "Muslim",
+              "fellows",
+              "who",
+              "are",
+              "debating",
+              "in",
+              "TV",
+              "against",
+              "triple",
+              "Talaq",
+              "while",
+              "giving",
+              "slip",
+              "to",
+              "abandon",
+              "the",
+              "wife",
+              "is",
+              "accepted",
+              "form",
+              "of",
+              "culture",
+              "in",
+              "India",
+              "today",
+              ".",
+              "Even",
+              "adored",
+              "as",
+              "an",
+              "essential",
+              "part",
+              "of",
+              "Patriotism",
+              "and",
+              "Surgical",
+              "strikes",
+              "."
+            ],
+            "gold_mapped": [
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "L1_HINDI",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER"
+            ],
+            "pred": [
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN"
+            ]
+          }
+        ]
+      },
+      "Model 2 (MARBERTv2 LID)": {
+        "model": "Model 2 (MARBERTv2 LID)",
+        "source_pair": "Arabic / Arabizi – English",
+        "target_pair": "Hindi (Romanized) – English (LinCE lid_hineng dev)",
+        "metrics": {
+          "macro_f1": 0.5217,
+          "weighted_f1": 0.6181,
+          "accuracy": 0.6169,
+          "support": 2117,
+          "per_class": {
+            "AR": {
+              "precision": 0.7081,
+              "recall": 0.6223,
+              "f1": 0.6625,
+              "support": 421
+            },
+            "EN": {
+              "precision": 0.7456,
+              "recall": 0.766,
+              "f1": 0.7557,
+              "support": 1282
+            },
+            "OTHER": {
+              "precision": 0.1442,
+              "recall": 0.1498,
+              "f1": 0.1469,
+              "support": 414
+            }
+          },
+          "confusion_matrix": [
+            [
+              262,
+              47,
+              112
+            ],
+            [
+              44,
+              982,
+              256
+            ],
+            [
+              64,
+              288,
+              62
+            ]
+          ]
+        },
+        "hindi_slot_transfer": {
+          "total_romanized_hindi_tokens": 421,
+          "mapped_to_non_en_slot_rate": 0.6223,
+          "misclassified_as_en_rate": 0.1116,
+          "misclassified_as_other_rate": 0.266
+        },
+        "qualitative_examples": [
+          {
+            "tokens": [
+              "Sir",
+              "Salman",
+              "ko",
+              "koi",
+              "advice",
+              "kyun",
+              "nahi",
+              "dete",
+              "aap",
+              "..",
+              "..",
+              "arrogant",
+              "man",
+              "..",
+              "..",
+              ".",
+              "killer",
+              "of",
+              "rode",
+              "dwellers",
+              "..",
+              "..",
+              ".",
+              "bucks",
+              "killer",
+              "..",
+              "..",
+              "."
+            ],
+            "gold_mapped": [
+              "EN",
+              "OTHER",
+              "L1_HINDI",
+              "L1_HINDI",
+              "EN",
+              "L1_HINDI",
+              "L1_HINDI",
+              "L1_HINDI",
+              "L1_HINDI",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER"
+            ],
+            "pred": [
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "L1_NON_EN"
+            ]
+          },
+          {
+            "tokens": [
+              "#235",
+              ":",
+              "In",
+              "my",
+              "4th",
+              "year",
+              "I",
+              "had",
+              "to",
+              "do",
+              "500",
+              "hrs",
+              "community",
+              "service",
+              "(",
+              "for",
+              "DAC",
+              "I",
+              "got",
+              "in",
+              "2nd",
+              "yr",
+              ",",
+              "that's",
+              "another",
+              "story",
+              ")",
+              "so",
+              "I",
+              "conned",
+              "a",
+              "cool",
+              "prof",
+              "to",
+              "let",
+              "me",
+              "do",
+              "chamchagiri",
+              "for",
+              "him",
+              "in",
+              "his",
+              "lab",
+              "and",
+              "he",
+              "would",
+              "give",
+              "me",
+              "a",
+              "certi",
+              "saying",
+              "I",
+              "did",
+              "the",
+              "community",
+              "service",
+              "under",
+              "his",
+              "supervision",
+              "."
+            ],
+            "gold_mapped": [
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "L1_HINDI",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER"
+            ],
+            "pred": [
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER"
+            ]
+          },
+          {
+            "tokens": [
+              "@rinib1",
+              "92.7",
+              "FM",
+              "pay",
+              "neelabh",
+              "misra",
+              "9.45",
+              "pm",
+              "pay",
+              "achee",
+              "story",
+              "sunate",
+              "hain",
+              "-",
+              "bahut",
+              "badiya",
+              "-",
+              "will",
+              "tweet",
+              "1",
+              "more",
+              "tomorrow",
+              "-",
+              "on",
+              "honesty"
+            ],
+            "gold_mapped": [
+              "OTHER",
+              "OTHER",
+              "EN",
+              "L1_HINDI",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "L1_HINDI",
+              "L1_HINDI",
+              "EN",
+              "L1_HINDI",
+              "L1_HINDI",
+              "OTHER",
+              "L1_HINDI",
+              "L1_HINDI",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN"
+            ],
+            "pred": [
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN"
+            ]
+          },
+          {
+            "tokens": [
+              "Happy",
+              "Gilmore",
+              "ka",
+              "remake"
+            ],
+            "gold_mapped": [
+              "OTHER",
+              "OTHER",
+              "L1_HINDI",
+              "EN"
+            ],
+            "pred": [
+              "EN",
+              "EN",
+              "EN",
+              "EN"
+            ]
+          },
+          {
+            "tokens": [
+              "Veriy",
+              "nice",
+              "sir",
+              "ji"
+            ],
+            "gold_mapped": [
+              "EN",
+              "EN",
+              "EN",
+              "L1_HINDI"
+            ],
+            "pred": [
+              "L1_NON_EN",
+              "EN",
+              "L1_NON_EN",
+              "L1_NON_EN"
+            ]
+          },
+          {
+            "tokens": [
+              "I",
+              "am",
+              "feeling",
+              "pity",
+              "for",
+              "the",
+              "Muslim",
+              "fellows",
+              "who",
+              "are",
+              "debating",
+              "in",
+              "TV",
+              "against",
+              "triple",
+              "Talaq",
+              "while",
+              "giving",
+              "slip",
+              "to",
+              "abandon",
+              "the",
+              "wife",
+              "is",
+              "accepted",
+              "form",
+              "of",
+              "culture",
+              "in",
+              "India",
+              "today",
+              ".",
+              "Even",
+              "adored",
+              "as",
+              "an",
+              "essential",
+              "part",
+              "of",
+              "Patriotism",
+              "and",
+              "Surgical",
+              "strikes",
+              "."
+            ],
+            "gold_mapped": [
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "L1_HINDI",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER"
+            ],
+            "pred": [
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER"
+            ]
+          }
+        ]
+      },
+      "Model 3 (Multitask MARBERTv2)": {
+        "model": "Model 3 (Multitask MARBERTv2)",
+        "source_pair": "Arabic / Arabizi – English",
+        "target_pair": "Hindi (Romanized) – English (LinCE lid_hineng dev)",
+        "metrics": {
+          "macro_f1": 0.518,
+          "weighted_f1": 0.6175,
+          "accuracy": 0.616,
+          "support": 2117,
+          "per_class": {
+            "AR": {
+              "precision": 0.6779,
+              "recall": 0.62,
+              "f1": 0.6476,
+              "support": 421
+            },
+            "EN": {
+              "precision": 0.754,
+              "recall": 0.7652,
+              "f1": 0.7596,
+              "support": 1282
+            },
+            "OTHER": {
+              "precision": 0.1439,
+              "recall": 0.1498,
+              "f1": 0.1467,
+              "support": 414
+            }
+          },
+          "confusion_matrix": [
+            [
+              261,
+              47,
+              113
+            ],
+            [
+              45,
+              981,
+              256
+            ],
+            [
+              79,
+              273,
+              62
+            ]
+          ]
+        },
+        "hindi_slot_transfer": {
+          "total_romanized_hindi_tokens": 421,
+          "mapped_to_non_en_slot_rate": 0.62,
+          "misclassified_as_en_rate": 0.1116,
+          "misclassified_as_other_rate": 0.2684
+        },
+        "qualitative_examples": [
+          {
+            "tokens": [
+              "Sir",
+              "Salman",
+              "ko",
+              "koi",
+              "advice",
+              "kyun",
+              "nahi",
+              "dete",
+              "aap",
+              "..",
+              "..",
+              "arrogant",
+              "man",
+              "..",
+              "..",
+              ".",
+              "killer",
+              "of",
+              "rode",
+              "dwellers",
+              "..",
+              "..",
+              ".",
+              "bucks",
+              "killer",
+              "..",
+              "..",
+              "."
+            ],
+            "gold_mapped": [
+              "EN",
+              "OTHER",
+              "L1_HINDI",
+              "L1_HINDI",
+              "EN",
+              "L1_HINDI",
+              "L1_HINDI",
+              "L1_HINDI",
+              "L1_HINDI",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER"
+            ],
+            "pred": [
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN"
+            ]
+          },
+          {
+            "tokens": [
+              "#235",
+              ":",
+              "In",
+              "my",
+              "4th",
+              "year",
+              "I",
+              "had",
+              "to",
+              "do",
+              "500",
+              "hrs",
+              "community",
+              "service",
+              "(",
+              "for",
+              "DAC",
+              "I",
+              "got",
+              "in",
+              "2nd",
+              "yr",
+              ",",
+              "that's",
+              "another",
+              "story",
+              ")",
+              "so",
+              "I",
+              "conned",
+              "a",
+              "cool",
+              "prof",
+              "to",
+              "let",
+              "me",
+              "do",
+              "chamchagiri",
+              "for",
+              "him",
+              "in",
+              "his",
+              "lab",
+              "and",
+              "he",
+              "would",
+              "give",
+              "me",
+              "a",
+              "certi",
+              "saying",
+              "I",
+              "did",
+              "the",
+              "community",
+              "service",
+              "under",
+              "his",
+              "supervision",
+              "."
+            ],
+            "gold_mapped": [
+              "OTHER",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "L1_HINDI",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER"
+            ],
+            "pred": [
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER"
+            ]
+          },
+          {
+            "tokens": [
+              "@rinib1",
+              "92.7",
+              "FM",
+              "pay",
+              "neelabh",
+              "misra",
+              "9.45",
+              "pm",
+              "pay",
+              "achee",
+              "story",
+              "sunate",
+              "hain",
+              "-",
+              "bahut",
+              "badiya",
+              "-",
+              "will",
+              "tweet",
+              "1",
+              "more",
+              "tomorrow",
+              "-",
+              "on",
+              "honesty"
+            ],
+            "gold_mapped": [
+              "OTHER",
+              "OTHER",
+              "EN",
+              "L1_HINDI",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "EN",
+              "L1_HINDI",
+              "L1_HINDI",
+              "EN",
+              "L1_HINDI",
+              "L1_HINDI",
+              "OTHER",
+              "L1_HINDI",
+              "L1_HINDI",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN"
+            ],
+            "pred": [
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "L1_NON_EN",
+              "EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN"
+            ]
+          },
+          {
+            "tokens": [
+              "Happy",
+              "Gilmore",
+              "ka",
+              "remake"
+            ],
+            "gold_mapped": [
+              "OTHER",
+              "OTHER",
+              "L1_HINDI",
+              "EN"
+            ],
+            "pred": [
+              "EN",
+              "EN",
+              "EN",
+              "EN"
+            ]
+          },
+          {
+            "tokens": [
+              "Veriy",
+              "nice",
+              "sir",
+              "ji"
+            ],
+            "gold_mapped": [
+              "EN",
+              "EN",
+              "EN",
+              "L1_HINDI"
+            ],
+            "pred": [
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "L1_NON_EN",
+              "EN"
+            ]
+          },
+          {
+            "tokens": [
+              "I",
+              "am",
+              "feeling",
+              "pity",
+              "for",
+              "the",
+              "Muslim",
+              "fellows",
+              "who",
+              "are",
+              "debating",
+              "in",
+              "TV",
+              "against",
+              "triple",
+              "Talaq",
+              "while",
+              "giving",
+              "slip",
+              "to",
+              "abandon",
+              "the",
+              "wife",
+              "is",
+              "accepted",
+              "form",
+              "of",
+              "culture",
+              "in",
+              "India",
+              "today",
+              ".",
+              "Even",
+              "adored",
+              "as",
+              "an",
+              "essential",
+              "part",
+              "of",
+              "Patriotism",
+              "and",
+              "Surgical",
+              "strikes",
+              "."
+            ],
+            "gold_mapped": [
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "L1_HINDI",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "EN",
+              "OTHER",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER"
+            ],
+            "pred": [
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "EN",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER",
+              "OTHER"
+            ]
+          }
+        ]
+      }
+    },
+    "robustness": {
+      "swap_ratios": [
+        0.0,
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1.0
+      ],
+      "models": {
+        "Model 2 (MARBERTv2 Sentiment)": {
+          "curve": [
+            {
+              "swap_ratio": 0.0,
+              "actual_token_swap_rate": 0.0,
+              "macro_f1": 0.3454,
+              "accuracy": 0.4833,
+              "prediction_flip_rate": 0.0
+            },
+            {
+              "swap_ratio": 0.2,
+              "actual_token_swap_rate": 0.0358,
+              "macro_f1": 0.3622,
+              "accuracy": 0.5,
+              "prediction_flip_rate": 0.05
+            },
+            {
+              "swap_ratio": 0.4,
+              "actual_token_swap_rate": 0.0384,
+              "macro_f1": 0.3641,
+              "accuracy": 0.5,
+              "prediction_flip_rate": 0.05
+            },
+            {
+              "swap_ratio": 0.6,
+              "actual_token_swap_rate": 0.0437,
+              "macro_f1": 0.3588,
+              "accuracy": 0.4917,
+              "prediction_flip_rate": 0.0583
+            },
+            {
+              "swap_ratio": 0.8,
+              "actual_token_swap_rate": 0.0527,
+              "macro_f1": 0.3588,
+              "accuracy": 0.4917,
+              "prediction_flip_rate": 0.0583
+            },
+            {
+              "swap_ratio": 1.0,
+              "actual_token_swap_rate": 0.0594,
+              "macro_f1": 0.3426,
+              "accuracy": 0.4667,
+              "prediction_flip_rate": 0.0833
+            }
+          ],
+          "f1_drop_0_to_1": -0.0028
+        },
+        "Model 3 (Multitask MARBERTv2)": {
+          "curve": [
+            {
+              "swap_ratio": 0.0,
+              "actual_token_swap_rate": 0.0,
+              "macro_f1": 0.4161,
+              "accuracy": 0.55,
+              "prediction_flip_rate": 0.0
+            },
+            {
+              "swap_ratio": 0.2,
+              "actual_token_swap_rate": 0.0358,
+              "macro_f1": 0.4148,
+              "accuracy": 0.5667,
+              "prediction_flip_rate": 0.0417
+            },
+            {
+              "swap_ratio": 0.4,
+              "actual_token_swap_rate": 0.0384,
+              "macro_f1": 0.4148,
+              "accuracy": 0.5667,
+              "prediction_flip_rate": 0.0583
+            },
+            {
+              "swap_ratio": 0.6,
+              "actual_token_swap_rate": 0.0437,
+              "macro_f1": 0.415,
+              "accuracy": 0.5667,
+              "prediction_flip_rate": 0.0333
+            },
+            {
+              "swap_ratio": 0.8,
+              "actual_token_swap_rate": 0.0527,
+              "macro_f1": 0.4423,
+              "accuracy": 0.575,
+              "prediction_flip_rate": 0.0333
+            },
+            {
+              "swap_ratio": 1.0,
+              "actual_token_swap_rate": 0.0594,
+              "macro_f1": 0.4372,
+              "accuracy": 0.5667,
+              "prediction_flip_rate": 0.0417
+            }
+          ],
+          "f1_drop_0_to_1": 0.0211
+        }
+      },
+      "sample_perturbations": [
+        {
+          "original": "قذف منتظرالزيدي الرئيس الأمريكي جورج بوش بالحذاءفي بغداد وقذف مواطن مصري كلب المجوس أحمدي نجاد بذات الحذاء في القاهرة إنه زمن الأحذية",
+          "ratio_0.4": "قذف منتظرالزيدي the president الأمريكي جورج بوش بالحذاءفي بغداد وقذف مواطن مصري كلب المجوس أحمدي نجاد بذات الحذاء في القاهرة إنه زمن الأحذية",
+          "ratio_1.0": "قذف منتظرالزيدي the president الأمريكي جورج بوش بالحذاءفي بغداد وقذف مواطن مصري كلب المجوس أحمدي نجاد بذات الحذاء في القاهرة إنه زمن الأحذية"
+        },
+        {
+          "original": "اعملل إلي يريحكك وتولعع النااس 🤞",
+          "ratio_0.4": "اعملل إلي يريحكك وتولعع النااس 🤞",
+          "ratio_1.0": "اعملل إلي يريحكك وتولعع النااس 🤞"
+        },
+        {
+          "original": "النسويات حثاله المجتمع انشاء ايميل ،تسجيل مواعيد في المستشفى دعوات إكترونيه ،زواج ،مواليد، لجميع مناسباتكم فتح حساب في حافز تواصل دايركت😍🤝.اتمنى تدعموني😔خدمتكم شرفُ لنا ❤️",
+          "ratio_0.4": "النسويات حثاله المجتمع انشاء ايميل ،تسجيل مواعيد في المستشفى دعوات إكترونيه ،زواج ،مواليد، لجميع مناسباتكم فتح حساب في حافز تواصل دايركت😍🤝.اتمنى تدعموني😔خدمتكم شرفُ لنا ❤️",
+          "ratio_1.0": "النسويات حثاله المجتمع انشاء ايميل ،تسجيل مواعيد في المستشفى دعوات إكترونيه ،زواج ،مواليد، لجميع مناسباتكم فتح حساب في حافز تواصل دايركت😍🤝.اتمنى تدعموني😔خدمتكم شرفُ لنا ❤️"
+        }
+      ],
+      "mean_actual_token_swap_rate": {
+        "0.0": 0.0,
+        "0.2": 0.0358,
+        "0.4": 0.0384,
+        "0.6": 0.0437,
+        "0.8": 0.0527,
+        "1.0": 0.0594
+      }
+    },
+    "iaa": {
+      "num_annotators": 2,
+      "annotator_names": [
+        "annotator_a",
+        "annotator_b_pilot"
+      ],
+      "annotator_files": [
+        "data/self_annotated/annotator_a.jsonl",
+        "data/self_annotated/annotator_b.jsonl"
+      ],
+      "num_shared_sentences": 90,
+      "skipped_misaligned_lid_sentences": 0,
+      "lid_iaa": {
+        "tokens_evaluated": 704,
+        "num_annotators": 2,
+        "raw_agreement": 0.9858,
+        "unanimous_agreement": 0.9858,
+        "cohen_kappa": 0.9711,
+        "fleiss_kappa": 0.9711,
+        "krippendorff_alpha": 0.9711,
+        "pairwise_cohen_kappa": {
+          "annotator_a__vs__annotator_b_pilot": 0.9711
+        },
+        "confusion_matrix": [
+          [
+            460,
+            0,
+            0
+          ],
+          [
+            7,
+            180,
+            0
+          ],
+          [
+            1,
+            2,
+            54
+          ]
+        ],
+        "labels": [
+          "AR",
+          "EN",
+          "OTHER"
+        ],
+        "num_disagreements": 10,
+        "sample_disagreements": [
+          {
+            "id": "self_009",
+            "token": "كول",
+            "token_index": 3,
+            "votes": {
+              "annotator_a": "EN",
+              "annotator_b_pilot": "AR"
+            },
+            "majority_vote": "EN",
+            "agreement_count": "1/2",
+            "annotator_a": "EN",
+            "annotator_b": "AR"
+          },
+          {
+            "id": "self_013",
+            "token": "mashallah",
+            "token_index": 0,
+            "votes": {
+              "annotator_a": "OTHER",
+              "annotator_b_pilot": "AR"
+            },
+            "majority_vote": "OTHER",
+            "agreement_count": "1/2",
+            "annotator_a": "OTHER",
+            "annotator_b": "AR"
+          },
+          {
+            "id": "self_018",
+            "token": "بيرفكت",
+            "token_index": 4,
+            "votes": {
+              "annotator_a": "EN",
+              "annotator_b_pilot": "AR"
+            },
+            "majority_vote": "EN",
+            "agreement_count": "1/2",
+            "annotator_a": "EN",
+            "annotator_b": "AR"
+          },
+          {
+            "id": "self_019",
+            "token": "Cairo",
+            "token_index": 0,
+            "votes": {
+              "annotator_a": "OTHER",
+              "annotator_b_pilot": "EN"
+            },
+            "majority_vote": "OTHER",
+            "agreement_count": "1/2",
+            "annotator_a": "OTHER",
+            "annotator_b": "EN"
+          },
+          {
+            "id": "self_027",
+            "token": "نايس",
+            "token_index": 4,
+            "votes": {
+              "annotator_a": "EN",
+              "annotator_b_pilot": "AR"
+            },
+            "majority_vote": "EN",
+            "agreement_count": "1/2",
+            "annotator_a": "EN",
+            "annotator_b": "AR"
+          },
+          {
+            "id": "self_032",
+            "token": "اوفر",
+            "token_index": 3,
+            "votes": {
+              "annotator_a": "EN",
+              "annotator_b_pilot": "AR"
+            },
+            "majority_vote": "EN",
+            "agreement_count": "1/2",
+            "annotator_a": "EN",
+            "annotator_b": "AR"
+          },
+          {
+            "id": "self_032",
+            "token": "ريتد",
+            "token_index": 4,
+            "votes": {
+              "annotator_a": "EN",
+              "annotator_b_pilot": "AR"
+            },
+            "majority_vote": "EN",
+            "agreement_count": "1/2",
+            "annotator_a": "EN",
+            "annotator_b": "AR"
+          },
+          {
+            "id": "self_051",
+            "token": "كرينج",
+            "token_index": 5,
+            "votes": {
+              "annotator_a": "EN",
+              "annotator_b_pilot": "AR"
+            },
+            "majority_vote": "EN",
+            "agreement_count": "1/2",
+            "annotator_a": "EN",
+            "annotator_b": "AR"
+          },
+          {
+            "id": "self_052",
+            "token": "Netflix",
+            "token_index": 3,
+            "votes": {
+              "annotator_a": "OTHER",
+              "annotator_b_pilot": "EN"
+            },
+            "majority_vote": "OTHER",
+            "agreement_count": "1/2",
+            "annotator_a": "OTHER",
+            "annotator_b": "EN"
+          },
+          {
+            "id": "self_057",
+            "token": "توكسيك",
+            "token_index": 5,
+            "votes": {
+              "annotator_a": "EN",
+              "annotator_b_pilot": "AR"
+            },
+            "majority_vote": "EN",
+            "agreement_count": "1/2",
+            "annotator_a": "EN",
+            "annotator_b": "AR"
+          }
+        ]
+      },
+      "sentiment_iaa": {
+        "sentences_evaluated": 90,
+        "num_annotators": 2,
+        "raw_agreement": 0.9333,
+        "unanimous_agreement": 0.9333,
+        "cohen_kappa": 0.9,
+        "fleiss_kappa": 0.9,
+        "krippendorff_alpha": 0.9006,
+        "pairwise_cohen_kappa": {
+          "annotator_a__vs__annotator_b_pilot": 0.9
+        },
+        "confusion_matrix": [
+          [
+            28,
+            1,
+            0
+          ],
+          [
+            3,
+            27,
+            1
+          ],
+          [
+            0,
+            1,
+            29
+          ]
+        ],
+        "labels": [
+          "NEG",
+          "NEU",
+          "POS"
+        ],
+        "num_disagreements": 6,
+        "sample_disagreements": [
+          {
+            "id": "self_029",
+            "text": "أحلى حاجة في الـ restaurant ده إن الأسعار معقولة",
+            "votes": {
+              "annotator_a": "POS",
+              "annotator_b_pilot": "NEU"
+            },
+            "majority_vote": "POS",
+            "agreement_count": "1/2",
+            "annotator_a": "POS",
+            "annotator_b": "NEU"
+          },
+          {
+            "id": "self_039",
+            "text": "el makan kan 7elw bas el service kanet zift",
+            "votes": {
+              "annotator_a": "NEG",
+              "annotator_b_pilot": "NEU"
+            },
+            "majority_vote": "NEG",
+            "agreement_count": "1/2",
+            "annotator_a": "NEG",
+            "annotator_b": "NEU"
+          },
+          {
+            "id": "self_045",
+            "text": "برافو على الـ support اللي بيرد بعد أسبوع !",
+            "votes": {
+              "annotator_a": "NEU",
+              "annotator_b_pilot": "NEG"
+            },
+            "majority_vote": "NEU",
+            "agreement_count": "1/2",
+            "annotator_a": "NEU",
+            "annotator_b": "NEG"
+          },
+          {
+            "id": "self_073",
+            "text": "el graphics gamda bas el story 3adeya",
+            "votes": {
+              "annotator_a": "NEU",
+              "annotator_b_pilot": "NEG"
+            },
+            "majority_vote": "NEU",
+            "agreement_count": "1/2",
+            "annotator_a": "NEU",
+            "annotator_b": "NEG"
+          },
+          {
+            "id": "self_074",
+            "text": "تيك ات ايزي يا صاحبي الموضوع بسيط",
+            "votes": {
+              "annotator_a": "NEU",
+              "annotator_b_pilot": "POS"
+            },
+            "majority_vote": "NEU",
+            "agreement_count": "1/2",
+            "annotator_a": "NEU",
+            "annotator_b": "POS"
+          },
+          {
+            "id": "self_086",
+            "text": "السعر مناسب لكن المساحة صغيرة شوية",
+            "votes": {
+              "annotator_a": "NEU",
+              "annotator_b_pilot": "NEG"
+            },
+            "majority_vote": "NEU",
+            "agreement_count": "1/2",
+            "annotator_a": "NEU",
+            "annotator_b": "NEG"
+          }
+        ]
+      }
+    }
+  }
+}
